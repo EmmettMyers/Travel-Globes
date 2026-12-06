@@ -91,9 +91,15 @@ export const CATEGORY_META: Record<
   },
 };
 
-export const GLOBES: GlobeItem[] = [
+export const STORAGE_BUCKET = 'emmetts-travel-globes.firebasestorage.app';
+
+export function getGlobeImageUrl(id: string): string {
+  return `https://firebasestorage.googleapis.com/v0/b/${STORAGE_BUCKET}/o/${encodeURIComponent(`globes/${id}.webp`)}?alt=media`;
+}
+
+const RAW_GLOBES: GlobeItem[] = [
   // ========================
-  // CENTRAL — Cities (10)
+  // CENTRAL — Cities (9)
   // ========================
   { id: 'kansas-city', name: 'Kansas City', subtitle: 'Missouri / Kansas', region: 'Central', category: 'City', lat: 39.0997, lng: -94.5786 },
   { id: 'st-louis', name: 'St. Louis', subtitle: 'Missouri', region: 'Central', category: 'City', lat: 38.627, lng: -90.1994 },
@@ -104,7 +110,6 @@ export const GLOBES: GlobeItem[] = [
   { id: 'cleveland', name: 'Cleveland', subtitle: 'Ohio', region: 'Central', category: 'City', lat: 41.4993, lng: -81.6944 },
   { id: 'detroit', name: 'Detroit', subtitle: 'Michigan', region: 'Central', category: 'City', lat: 42.3314, lng: -83.0458 },
   { id: 'des-moines', name: 'Des Moines', subtitle: 'Iowa', region: 'Central', category: 'City', lat: 41.5868, lng: -93.625 },
-  { id: 'minneapolis', name: 'Minneapolis', subtitle: 'Minnesota', region: 'Central', category: 'City', lat: 44.9778, lng: -93.265 },
 
   // CENTRAL — States (8)
   { id: 'state-minnesota', name: 'Minnesota', subtitle: 'United States', region: 'Central', category: 'State', lat: 46.7296, lng: -94.6859 },
@@ -127,7 +132,7 @@ export const GLOBES: GlobeItem[] = [
   { id: 'henry-doorly-zoo', name: 'Henry Doorly Zoo', subtitle: 'Omaha, Nebraska', region: 'Central', category: 'Landmark', lat: 41.2256, lng: -95.9284 },
 
   // ========================
-  // SOUTH — Cities (12)
+  // SOUTH — Cities (11)
   // ========================
   { id: 'dallas', name: 'Dallas', subtitle: 'Texas', region: 'South', category: 'City', lat: 32.7767, lng: -96.797 },
   { id: 'san-antonio', name: 'San Antonio', subtitle: 'Texas', region: 'South', category: 'City', lat: 29.4241, lng: -98.4936 },
@@ -140,7 +145,6 @@ export const GLOBES: GlobeItem[] = [
   { id: 'charlotte', name: 'Charlotte', subtitle: 'North Carolina', region: 'South', category: 'City', lat: 35.2271, lng: -80.8431 },
   { id: 'marco-island', name: 'Marco Island', subtitle: 'Florida', region: 'South', category: 'City', lat: 25.9397, lng: -81.7075 },
   { id: 'fort-myers', name: 'Fort Myers', subtitle: 'Florida', region: 'South', category: 'City', lat: 26.6406, lng: -81.8723 },
-  { id: 'orlando', name: 'Orlando', subtitle: 'Florida', region: 'South', category: 'City', lat: 28.5383, lng: -81.3792 },
 
   // SOUTH — States (4)
   { id: 'state-oklahoma', name: 'Oklahoma', subtitle: 'United States', region: 'South', category: 'State', lat: 35.5653, lng: -96.9289 },
@@ -222,3 +226,8 @@ export const GLOBES: GlobeItem[] = [
   { id: 'shakespeares-globe', name: 'Shakespeare’s Globe', subtitle: 'London, United Kingdom', region: 'International', category: 'Landmark', lat: 51.5081, lng: -0.0972 },
   { id: 'stonehenge', name: 'Stonehenge', subtitle: 'Wiltshire, United Kingdom', region: 'International', category: 'Landmark', lat: 51.1789, lng: -1.8262 },
 ];
+
+export const GLOBES: GlobeItem[] = RAW_GLOBES.map((globe) => ({
+  ...globe,
+  image: globe.image ?? getGlobeImageUrl(globe.id),
+}));

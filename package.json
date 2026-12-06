@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "deploy": "npm run build && firebase deploy --only hosting",
+    "upload-globes": "node scripts/upload-globes.mjs"
   },
   "dependencies": {
     "leaflet": "^1.9.4",

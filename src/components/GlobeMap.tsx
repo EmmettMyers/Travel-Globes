@@ -112,17 +112,36 @@ const CONTINENTAL_US_BOUNDS: L.LatLngBoundsExpression = [
   [49.5, -66.5],
 ];
 
+// Half of total vertical span: selected pin (~46px) + tip (~12px) + square-photo popup (~355px)
+const MODAL_AND_PIN_HALF_HEIGHT = 206;
+
+function getCenteredLatLng(map: L.Map, globe: GlobeItem, zoom: number): L.LatLng {
+  const pinPoint = map.project([globe.lat, globe.lng], zoom);
+  const maxOffset = Math.max(80, map.getSize().y * 0.36);
+  const offsetY = Math.min(MODAL_AND_PIN_HALF_HEIGHT, maxOffset);
+  return map.unproject(L.point(pinPoint.x, pinPoint.y - offsetY), zoom);
+}
+
 function MapController({
   viewCommand,
   markerRefs,
+  mapRef,
   sidebarOpen,
 }: {
   viewCommand: ViewCommand | null;
   markerRefs: React.MutableRefObject<Map<string, L.Marker>>;
+  mapRef: React.MutableRefObject<L.Map | null>;
   sidebarOpen: boolean;
 }) {
   const map = useMap();
   const hasInitialized = useRef(false);
+
+  useEffect(() => {
+    mapRef.current = map;
+    return () => {
+      mapRef.current = null;
+    };
+  }, [map, mapRef]);
 
   // Recalculate Leaflet viewport when sidebar collapses/expands on desktop
   useEffect(() => {
@@ -177,8 +196,12 @@ function MapController({
       }
     } else if (viewCommand.type === 'globe' && viewCommand.globe) {
       const target = viewCommand.globe;
-      const targetZoom = Math.max(map.getZoom(), CATEGORY_META[target.category].zoom);
-      map.flyTo([target.lat, target.lng], Math.min(targetZoom, 14), {
+      const finalZoom = Math.min(
+        Math.max(map.getZoom(), CATEGORY_META[target.category].zoom),
+        14
+      );
+      const centered = getCenteredLatLng(map, target, finalZoom);
+      map.flyTo(centered, finalZoom, {
         duration: 0.95,
       });
       const marker = markerRefs.current.get(target.id);
@@ -203,8 +226,12 @@ export function GlobeMap({
 }: GlobeMapProps) {
   const [mapTheme, setMapTheme] = useState<MapTheme>('atlas');
   const [styleMenuOpen, setStyleMenuOpen] = useState(false);
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const styleDropdownRef = useRef<HTMLDivElement>(null);
   const markerRefs = useRef<Map<string, L.Marker>>(new Map());
+  const mapRef = useRef<L.Map | null>(null);
+  const selectedGlobeRef = useRef<GlobeItem | null>(selectedGlobe);
+  selectedGlobeRef.current = selectedGlobe;
 
   useEffect(() => {
     if (!styleMenuOpen) return;
@@ -257,6 +284,7 @@ export function GlobeMap({
         <MapController
           viewCommand={viewCommand}
           markerRefs={markerRefs}
+          mapRef={mapRef}
           sidebarOpen={sidebarOpen}
         />
 
@@ -279,14 +307,28 @@ export function GlobeMap({
                 }
               }}
               eventHandlers={{
-                click: () => onSelectGlobe(globe),
+                click: () => {
+                  selectedGlobeRef.current = globe;
+                  onSelectGlobe(globe);
+                  const map = mapRef.current;
+                  if (map) {
+                    const centered = getCenteredLatLng(map, globe, map.getZoom());
+                    map.panTo(centered, { animate: true, duration: 0.5 });
+                  }
+                },
+                popupclose: () => {
+                  if (selectedGlobeRef.current?.id === globe.id) {
+                    selectedGlobeRef.current = null;
+                    onSelectGlobe(null);
+                  }
+                },
               }}
             >
               <Popup
                 className="globe-popup"
-                maxWidth={270}
-                minWidth={230}
-                autoPanPaddingTopLeft={[16, 68]}
+                maxWidth={240}
+                minWidth={240}
+                autoPan={false}
               >
                 <div className="popup-card">
                   <div
@@ -296,11 +338,18 @@ export function GlobeMap({
                       borderColor: regionMeta.border,
                     }}
                   >
-                    {globe.image ? (
+                    {globe.image && !failedImages[globe.id] ? (
                       <img
                         src={globe.image}
                         alt={`${globe.name} travel globe`}
                         className="popup-photo-img"
+                        loading="lazy"
+                        decoding="async"
+                        onError={() =>
+                          setFailedImages((prev) =>
+                            prev[globe.id] ? prev : { ...prev, [globe.id]: true }
+                          )
+                        }
                       />
                     ) : (
                       <div className="popup-photo-placeholder" style={{ color: regionMeta.color }}>

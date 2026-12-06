@@ -50,6 +50,7 @@ export function Sidebar({
   onClose,
 }: SidebarProps) {
   const [showRules, setShowRules] = useState(false);
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [collapsedRegions, setCollapsedRegions] = useState<
     Partial<Record<Region, boolean>>
   >({});
@@ -327,11 +328,18 @@ export function Sidebar({
                                 color: regionMeta.color,
                               }}
                             >
-                              {globe.image ? (
+                              {globe.image && !failedImages[globe.id] ? (
                                 <img
                                   src={globe.image}
                                   alt={`${globe.name} travel globe`}
                                   className="globe-row-thumb-img"
+                                  loading="lazy"
+                                  decoding="async"
+                                  onError={() =>
+                                    setFailedImages((prev) =>
+                                      prev[globe.id] ? prev : { ...prev, [globe.id]: true }
+                                    )
+                                  }
                                 />
                               ) : (
                                 <Camera size={14} strokeWidth={1.85} />
