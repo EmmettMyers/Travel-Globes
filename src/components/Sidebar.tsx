@@ -1,0 +1,358 @@
+import { useMemo, useState } from 'react';
+import {
+  Camera,
+  ChevronDown,
+  ChevronUp,
+  Globe,
+  PanelLeftClose,
+  ScrollText,
+  Search,
+  Sparkles,
+  X,
+} from 'lucide-react';
+import {
+  CATEGORIES,
+  CATEGORY_META,
+  Category,
+  GLOBES,
+  GlobeItem,
+  REGIONS,
+  REGION_META,
+  RULES,
+  Region,
+} from '../data/globes';
+
+interface SidebarProps {
+  filteredGlobes: GlobeItem[];
+  selectedRegion: Region | 'All';
+  onSelectRegion: (region: Region | 'All') => void;
+  selectedCategory: Category | 'All';
+  onSelectCategory: (category: Category | 'All') => void;
+  searchQuery: string;
+  onSearchChange: (query: string) => void;
+  selectedGlobe: GlobeItem | null;
+  onSelectGlobe: (globe: GlobeItem) => void;
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export function Sidebar({
+  filteredGlobes,
+  selectedRegion,
+  onSelectRegion,
+  selectedCategory,
+  onSelectCategory,
+  searchQuery,
+  onSearchChange,
+  selectedGlobe,
+  onSelectGlobe,
+  isOpen,
+  onClose,
+}: SidebarProps) {
+  const [showRules, setShowRules] = useState(false);
+  const [collapsedRegions, setCollapsedRegions] = useState<
+    Partial<Record<Region, boolean>>
+  >({});
+
+  const toggleRegionGroup = (region: Region) => {
+    setCollapsedRegions((prev) => ({
+      ...prev,
+      [region]: !prev[region],
+    }));
+  };
+
+  const regionCounts = useMemo(() => {
+    const counts: Record<string, number> = { All: GLOBES.length };
+    for (const r of REGIONS) counts[r] = 0;
+    for (const g of GLOBES) counts[g.region] += 1;
+    return counts;
+  }, []);
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = { All: 0 };
+    for (const c of CATEGORIES) counts[c] = 0;
+    const base =
+      selectedRegion === 'All'
+        ? GLOBES
+        : GLOBES.filter((g) => g.region === selectedRegion);
+    counts.All = base.length;
+    for (const g of base) counts[g.category] += 1;
+    return counts;
+  }, [selectedRegion]);
+
+  const groupedGlobes = useMemo(() => {
+    const groups: { region: Region; items: GlobeItem[] }[] = [];
+    for (const region of REGIONS) {
+      const items = filteredGlobes.filter((g) => g.region === region);
+      if (items.length > 0) {
+        groups.push({ region, items });
+      }
+    }
+    return groups;
+  }, [filteredGlobes]);
+
+  const hasActiveFilters =
+    selectedRegion !== 'All' ||
+    selectedCategory !== 'All' ||
+    searchQuery.trim() !== '';
+
+  return (
+    <aside
+      className={`sidebar ${isOpen ? 'is-open' : 'is-collapsed'}`}
+      aria-hidden={!isOpen}
+    >
+      {/* Header */}
+      <div className="sidebar-header">
+        <div className="brand-row">
+          <div className="brand-mark" aria-hidden="true">
+            <Globe size={20} />
+          </div>
+          <div className="brand-text">
+            <h1>Emmett’s Travel Globes</h1>
+            <p className="brand-sub">
+              <strong>{GLOBES.length}</strong> snow globes collected
+            </p>
+          </div>
+          <button
+            type="button"
+            className="sidebar-close-btn"
+            onClick={onClose}
+            aria-label="Hide sidebar"
+            title="Hide sidebar"
+          >
+            <PanelLeftClose size={17} />
+          </button>
+        </div>
+
+        {/* Collapsible Rules */}
+        <div className="rules-box">
+          <button
+            type="button"
+            className="rules-toggle"
+            onClick={() => setShowRules((v) => !v)}
+            aria-expanded={showRules}
+          >
+            <span className="rules-toggle-left">
+              <ScrollText size={14} />
+              Collection Rules
+            </span>
+            {showRules ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+          </button>
+          {showRules && (
+            <ul className="rules-list">
+              {RULES.map((rule, idx) => (
+                <li key={idx}>{rule}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+
+      {/* Search & Filters */}
+      <div className="sidebar-filters">
+        <div className="search-field">
+          <Search size={15} className="search-icon" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder="Search cities, states, landmarks..."
+            aria-label="Search travel globes"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              className="search-clear"
+              onClick={() => onSearchChange('')}
+              aria-label="Clear search"
+            >
+              <X size={14} />
+            </button>
+          )}
+        </div>
+
+        {/* Region Filter Pills */}
+        <div className="filter-section">
+          <div className="filter-label-row">
+            <span className="filter-label">Region</span>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                className="reset-link"
+                onClick={() => {
+                  onSelectRegion('All');
+                  onSelectCategory('All');
+                  onSearchChange('');
+                }}
+              >
+                Reset filters
+              </button>
+            )}
+          </div>
+          <div className="pill-row">
+            <button
+              type="button"
+              className={`filter-pill ${selectedRegion === 'All' ? 'is-active' : ''}`}
+              onClick={() => onSelectRegion('All')}
+            >
+              All <span className="pill-count">{regionCounts.All}</span>
+            </button>
+            {REGIONS.map((region) => {
+              const meta = REGION_META[region];
+              const isActive = selectedRegion === region;
+              return (
+                <button
+                  key={region}
+                  type="button"
+                  className={`filter-pill ${isActive ? 'is-active' : ''}`}
+                  style={
+                    isActive
+                      ? {
+                          backgroundColor: meta.color,
+                          borderColor: meta.color,
+                          color: '#ffffff',
+                        }
+                      : undefined
+                  }
+                  onClick={() => onSelectRegion(region)}
+                >
+                  <span
+                    className="pill-dot"
+                    style={{ backgroundColor: isActive ? '#ffffff' : meta.color }}
+                  />
+                  {region}
+                  <span className="pill-count">{regionCounts[region]}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Category Filter Pills */}
+        <div className="filter-section">
+          <div className="filter-label-row">
+            <span className="filter-label">Type</span>
+            <span className="results-counter">
+              Showing {filteredGlobes.length} of {GLOBES.length}
+            </span>
+          </div>
+          <div className="pill-row">
+            <button
+              type="button"
+              className={`filter-pill is-subtle ${selectedCategory === 'All' ? 'is-active' : ''}`}
+              onClick={() => onSelectCategory('All')}
+            >
+              All <span className="pill-count">{categoryCounts.All}</span>
+            </button>
+            {CATEGORIES.map((category) => {
+              const count = categoryCounts[category];
+              if (count === 0 && selectedCategory !== category) return null;
+              const meta = CATEGORY_META[category];
+              const isActive = selectedCategory === category;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  className={`filter-pill is-subtle ${isActive ? 'is-active' : ''}`}
+                  style={
+                    isActive
+                      ? {
+                          backgroundColor: meta.color,
+                          borderColor: meta.color,
+                          color: '#ffffff',
+                        }
+                      : undefined
+                  }
+                  onClick={() => onSelectCategory(category)}
+                >
+                  {meta.plural}
+                  <span className="pill-count">{count}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Scrollable Globe List */}
+      <div className="globe-list-scroll">
+        {groupedGlobes.length === 0 ? (
+          <div className="empty-state">
+            <Sparkles size={22} />
+            <p>No travel globes match that filter.</p>
+          </div>
+        ) : (
+          groupedGlobes.map(({ region, items }) => {
+            const regionMeta = REGION_META[region];
+            const isCollapsed = Boolean(collapsedRegions[region]);
+            return (
+              <div key={region} className="region-group">
+                <button
+                  type="button"
+                  className={`region-group-header ${isCollapsed ? 'is-collapsed' : ''}`}
+                  onClick={() => toggleRegionGroup(region)}
+                  aria-expanded={!isCollapsed}
+                >
+                  <ChevronDown size={14} className="region-group-chevron" />
+                  <span
+                    className="region-group-dot"
+                    style={{ backgroundColor: regionMeta.color }}
+                  />
+                  <span className="region-group-title">{region}</span>
+                  <span className="region-group-count">{items.length}</span>
+                </button>
+
+                {!isCollapsed && (
+                  <ul className="globe-list">
+                    {items.map((globe) => {
+                      const isSelected = selectedGlobe?.id === globe.id;
+
+                      return (
+                        <li key={globe.id}>
+                          <button
+                            type="button"
+                            className={`globe-row ${isSelected ? 'is-selected' : ''}`}
+                            onClick={() => {
+                              onSelectGlobe(globe);
+                              if (window.innerWidth <= 840) {
+                                onClose();
+                              }
+                            }}
+                          >
+                            <span
+                              className="globe-row-thumb"
+                              style={{
+                                backgroundColor: regionMeta.bg,
+                                borderColor: regionMeta.border,
+                                color: regionMeta.color,
+                              }}
+                            >
+                              {globe.image ? (
+                                <img
+                                  src={globe.image}
+                                  alt={`${globe.name} travel globe`}
+                                  className="globe-row-thumb-img"
+                                />
+                              ) : (
+                                <Camera size={14} strokeWidth={1.85} />
+                              )}
+                            </span>
+                            <span className="globe-row-main">
+                              <span className="globe-row-name">{globe.name}</span>
+                              <span className="globe-row-sub">{globe.subtitle}</span>
+                            </span>
+                            <span className="globe-row-tag">{globe.category}</span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            );
+          })
+        )}
+      </div>
+    </aside>
+  );
+}
