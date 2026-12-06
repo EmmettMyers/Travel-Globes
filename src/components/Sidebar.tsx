@@ -111,7 +111,7 @@ export function Sidebar({
           <div className="brand-text">
             <h1>Emmett’s Travel Globes</h1>
             <p className="brand-sub">
-              <strong>{GLOBES.length}</strong> snow globes collected
+              <strong>{GLOBES.length}</strong> snow globes collected from travels
             </p>
           </div>
           <button
