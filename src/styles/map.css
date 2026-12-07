@@ -454,6 +454,11 @@
   transform: scale(1.2);
 }
 
+/* Keep pin hover tooltips above open Leaflet popups (z-index 700) */
+.leaflet-tooltip-pane {
+  z-index: 750;
+}
+
 .cluster-tooltip.leaflet-tooltip {
   background: var(--wood-grain-oak);
   backdrop-filter: blur(10px);
