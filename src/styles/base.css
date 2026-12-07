@@ -1,15 +1,121 @@
 :root {
-  --bg-surface: #ffffff;
-  --bg-subtle: #f8fafc;
-  --bg-muted: #f1f5f9;
-  --border: #e2e8f0;
-  --border-strong: #cbd5e1;
-  --ink: #0f172a;
-  --ink-secondary: #475569;
-  --ink-muted: #64748b;
+  /* Warm Wood & Parchment Palette */
+  --bg-surface: #f7f0e4;
+  --bg-surface-raised: #fbf6ed;
+  --bg-subtle: #efe4d2;
+  --bg-muted: #e6d6be;
+
+  /* Walnut & Oak Wood Tones */
+  --wood-darkest: #26140a;
+  --wood-dark: #3d2314;
+  --wood-rich: #52301b;
+  --wood-mid: #6e4226;
+  --wood-warm: #8c5a34;
+  --wood-trim: #7b4e2d;
+
+  /* Brass & Amber Accents */
+  --brass: #b8843b;
+  --brass-bright: #d4a155;
+  --brass-deep: #8f5c1e;
+
+  /* Borders & Seams */
+  --border: #d9c5a9;
+  --border-strong: #bfa380;
+
+  /* Typography Inks */
+  --ink: #2b180d;
+  --ink-secondary: #5c3e29;
+  --ink-muted: #806149;
+  --ink-on-wood: #fbf3e4;
+  --ink-on-wood-muted: #d8c0a0;
+
+  /* Fonts */
   --font-display: 'Fraunces', Georgia, serif;
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.12);
+
+  /* Warm Shadows */
+  --shadow-sm: 0 2px 6px rgba(38, 20, 10, 0.12);
+  --shadow-md: 0 8px 24px rgba(38, 20, 10, 0.22);
+  --shadow-lg: 0 14px 34px rgba(32, 16, 8, 0.28);
+
+  /* Unified Hover State */
+  --hover-duration: 0.12s;
+  --hover-ease: ease-out;
+  --hover-surface: rgba(110, 66, 38, 0.14);
+  --hover-surface-dark: rgba(20, 10, 4, 0.28);
+  --hover-darken: brightness(0.9);
+  --hover-darken-strong: brightness(0.86);
+
+  /* Procedural Wood Grain Layers */
+  --wood-grain-header:
+    repeating-linear-gradient(
+      92deg,
+      rgba(255, 236, 204, 0.045) 0px,
+      rgba(255, 236, 204, 0.045) 2px,
+      transparent 2px,
+      transparent 7px,
+      rgba(24, 11, 4, 0.1) 7px,
+      rgba(24, 11, 4, 0.1) 10px,
+      transparent 10px,
+      transparent 19px
+    ),
+    repeating-linear-gradient(
+      88deg,
+      rgba(160, 104, 58, 0.1) 0px,
+      rgba(160, 104, 58, 0.1) 4px,
+      transparent 4px,
+      transparent 15px
+    ),
+    linear-gradient(180deg, #643e23 0%, #52311a 55%, #442714 100%);
+
+  --wood-grain-walnut:
+    repeating-linear-gradient(
+      92deg,
+      rgba(255, 226, 184, 0.03) 0px,
+      rgba(255, 226, 184, 0.03) 2px,
+      transparent 2px,
+      transparent 7px,
+      rgba(18, 8, 3, 0.09) 7px,
+      rgba(18, 8, 3, 0.09) 10px,
+      transparent 10px,
+      transparent 19px
+    ),
+    repeating-linear-gradient(
+      88deg,
+      rgba(145, 92, 48, 0.09) 0px,
+      rgba(145, 92, 48, 0.09) 4px,
+      transparent 4px,
+      transparent 15px
+    ),
+    linear-gradient(180deg, #4b2b18 0%, #3a2011 55%, #2f190d 100%);
+
+  --wood-grain-oak:
+    repeating-linear-gradient(
+      90deg,
+      rgba(138, 92, 48, 0.035) 0px,
+      rgba(138, 92, 48, 0.035) 2px,
+      transparent 2px,
+      transparent 9px,
+      rgba(110, 68, 34, 0.03) 9px,
+      rgba(110, 68, 34, 0.03) 12px,
+      transparent 12px,
+      transparent 24px
+    ),
+    linear-gradient(180deg, #f9f2e6 0%, #f3e8d6 100%);
+
+  --wood-grain-oak-panel:
+    repeating-linear-gradient(
+      178deg,
+      rgba(138, 92, 48, 0.04) 0px,
+      rgba(138, 92, 48, 0.04) 2px,
+      transparent 2px,
+      transparent 8px,
+      rgba(104, 62, 28, 0.03) 8px,
+      rgba(104, 62, 28, 0.03) 11px,
+      transparent 11px,
+      transparent 21px
+    ),
+    linear-gradient(180deg, #f3e7d4 0%, #ebd9be 100%);
 }
 
 *,

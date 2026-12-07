@@ -102,27 +102,27 @@ export const RARITY_META: Record<
   { color: string; bg: string; border: string; label: string }
 > = {
   Common: {
-    color: '#475569',
-    bg: '#f1f5f9',
-    border: '#cbd5e1',
+    color: '#3f4d61',
+    bg: '#e6ebf0',
+    border: '#94a3b8',
     label: 'Common',
   },
   Uncommon: {
-    color: '#059669',
-    bg: '#ecfdf5',
-    border: '#a7f3d0',
+    color: '#047857',
+    bg: '#d7f7e7',
+    border: '#52c79a',
     label: 'Uncommon',
   },
   Rare: {
-    color: '#7c3aed',
-    bg: '#f5f3ff',
-    border: '#ddd6fe',
+    color: '#6d28d9',
+    bg: '#ece6ff',
+    border: '#b49df9',
     label: 'Rare',
   },
   Legendary: {
-    color: '#b45309',
-    bg: '#fffbeb',
-    border: '#fcd34d',
+    color: '#9a4408',
+    bg: '#fdecc8',
+    border: '#e5a43b',
     label: 'Legendary',
   },
 };
@@ -167,8 +167,8 @@ const RAW_GLOBES: GlobeItem[] = [
   { id: 'university-of-nebraska', name: 'University of Nebraska', subtitle: 'Lincoln, Nebraska', region: 'Central', category: 'Landmark', size: 'Large', rarity: 'Rare', lat: 40.8202, lng: -96.7005 },
   { id: 'lake-of-the-ozarks', name: 'Lake of the Ozarks', subtitle: 'Missouri', region: 'Central', category: 'Landmark', size: 'Large', rarity: 'Uncommon', lat: 38.1806, lng: -92.6991 },
   { id: 'cedar-point-tt2', name: 'Cedar Point TT2', subtitle: 'Sandusky, Ohio', region: 'Central', category: 'Landmark', size: 'Large', rarity: 'Legendary', lat: 41.4822, lng: -82.6835 },
-  { id: 'worlds-largest-truckstop', name: 'World’s Largest Truckstop', subtitle: 'Iowa 80 · Walcott, Iowa', region: 'Central', category: 'Landmark', size: 'Large', rarity: 'Legendary', lat: 41.6177, lng: -90.7787 },
-  { id: 'cloud-gate', name: 'Cloud Gate', subtitle: 'Millennium Park · Chicago, Illinois', region: 'Central', category: 'Landmark', size: 'Small', rarity: 'Common', lat: 41.8827, lng: -87.6233 },
+  { id: 'worlds-largest-truckstop', name: 'World’s Largest Truckstop', subtitle: 'Walcott, Iowa', region: 'Central', category: 'Landmark', size: 'Large', rarity: 'Legendary', lat: 41.6177, lng: -90.7787 },
+  { id: 'cloud-gate', name: 'Cloud Gate', subtitle: 'Chicago, Illinois', region: 'Central', category: 'Landmark', size: 'Small', rarity: 'Common', lat: 41.8827, lng: -87.6233 },
   { id: 'henry-doorly-zoo', name: 'Henry Doorly Zoo', subtitle: 'Omaha, Nebraska', region: 'Central', category: 'Landmark', size: 'Small', rarity: 'Rare', lat: 41.2256, lng: -95.9284 },
 
   // ========================
@@ -195,7 +195,7 @@ const RAW_GLOBES: GlobeItem[] = [
   // SOUTH — Landmarks (4)
   { id: 'disney-world', name: 'Disney World', subtitle: 'Lake Buena Vista, Florida', region: 'South', category: 'Landmark', size: 'Large', rarity: 'Common', lat: 28.3852, lng: -81.5639 },
   { id: 'clearwater-aquarium', name: 'Clearwater Aquarium', subtitle: 'Clearwater, Florida', region: 'South', category: 'Landmark', size: 'Medium', rarity: 'Rare', lat: 27.9769, lng: -82.8195 },
-  { id: 'smoky-mountains', name: 'Smoky Mountains', subtitle: 'Great Smoky Mountains · TN / NC', region: 'South', category: 'Landmark', size: 'Medium', rarity: 'Uncommon', lat: 35.6118, lng: -83.4895 },
+  { id: 'smoky-mountains', name: 'Smoky Mountains', subtitle: 'Tennessee', region: 'South', category: 'Landmark', size: 'Medium', rarity: 'Uncommon', lat: 35.6118, lng: -83.4895 },
   { id: 'hilton-head', name: 'Hilton Head', subtitle: 'Hilton Head Island, South Carolina', region: 'South', category: 'Landmark', size: 'Medium', rarity: 'Uncommon', lat: 32.2163, lng: -80.7526 },
 
   // ========================
@@ -225,17 +225,17 @@ const RAW_GLOBES: GlobeItem[] = [
   { id: 'state-colorado', name: 'Colorado', subtitle: 'United States', region: 'West', category: 'State', size: 'Medium', rarity: 'Common', lat: 39.5501, lng: -105.7821 },
 
   // WEST — Landmarks (12)
-  { id: 'route-66', name: 'Route 66', subtitle: 'Historic Route 66 · Arizona', region: 'West', category: 'Landmark', size: 'Medium', rarity: 'Uncommon', lat: 35.3256, lng: -112.8774 },
-  { id: 'hoover-dam', name: 'Hoover Dam', subtitle: 'Nevada / Arizona Border', region: 'West', category: 'Landmark', size: 'Medium', rarity: 'Common', lat: 36.016, lng: -114.7377 },
+  { id: 'route-66', name: 'Route 66', subtitle: 'Arizona', region: 'West', category: 'Landmark', size: 'Medium', rarity: 'Uncommon', lat: 35.3256, lng: -112.8774 },
+  { id: 'hoover-dam', name: 'Hoover Dam', subtitle: 'Nevada / Arizona', region: 'West', category: 'Landmark', size: 'Medium', rarity: 'Common', lat: 36.016, lng: -114.7377 },
   { id: 'redwood-forest', name: 'Redwood Forest', subtitle: 'Redwood National Park, California', region: 'West', category: 'Landmark', size: 'Large', rarity: 'Rare', lat: 41.2132, lng: -124.0046 },
   { id: 'golden-gate-bridge', name: 'Golden Gate Bridge', subtitle: 'San Francisco, California', region: 'West', category: 'Landmark', size: 'Large', rarity: 'Common', lat: 37.8199, lng: -122.4783 },
   { id: 'multnomah-falls', name: 'Multnomah Falls', subtitle: 'Columbia River Gorge, Oregon', region: 'West', category: 'Landmark', size: 'Large', rarity: 'Rare', lat: 45.5762, lng: -122.1158 },
   { id: 'cannon-beach', name: 'Cannon Beach', subtitle: 'Oregon Coast', region: 'West', category: 'Landmark', size: 'Large', rarity: 'Rare', lat: 45.8918, lng: -123.9615 },
   { id: 'tracy-aviary', name: 'Tracy Aviary', subtitle: 'Salt Lake City, Utah', region: 'West', category: 'Landmark', size: 'Medium', rarity: 'Legendary', lat: 40.7438, lng: -111.8736 },
-  { id: 'lake-tahoe', name: 'Lake Tahoe', subtitle: 'California / Nevada', region: 'West', category: 'Landmark', size: 'Medium', rarity: 'Uncommon', lat: 39.0968, lng: -120.0324 },
+  { id: 'lake-tahoe', name: 'Lake Tahoe', subtitle: 'California', region: 'West', category: 'Landmark', size: 'Medium', rarity: 'Uncommon', lat: 39.0968, lng: -120.0324 },
   { id: 'alcatraz-island', name: 'Alcatraz Island', subtitle: 'San Francisco Bay, California', region: 'West', category: 'Landmark', size: 'Small', rarity: 'Uncommon', lat: 37.827, lng: -122.423 },
   { id: 'space-needle', name: 'Space Needle', subtitle: 'Seattle, Washington', region: 'West', category: 'Landmark', size: 'Medium', rarity: 'Common', lat: 47.6205, lng: -122.3493 },
-  { id: 'nasa-ames', name: 'NASA Ames', subtitle: 'Moffett Field · Mountain View, California', region: 'West', category: 'Landmark', size: 'Large', rarity: 'Legendary', lat: 37.4152, lng: -122.0626 },
+  { id: 'nasa-ames', name: 'NASA Ames', subtitle: 'Mountain View, California', region: 'West', category: 'Landmark', size: 'Large', rarity: 'Legendary', lat: 37.4152, lng: -122.0626 },
   { id: 'cable-car-museum', name: 'Cable Car Museum', subtitle: 'San Francisco, California', region: 'West', category: 'Landmark', size: 'Large', rarity: 'Rare', lat: 37.7948, lng: -122.4117 },
 
   // ========================

@@ -9,7 +9,6 @@ import {
   RARITIES,
   RARITY_META,
   REGIONS,
-  REGION_META,
   Region,
 } from '../../data/globes';
 
@@ -132,11 +131,6 @@ export function SidebarFilters({
               type="button"
               className="active-filter-chip"
               onClick={() => onSelectRegion('All')}
-              style={{
-                backgroundColor: REGION_META[selectedRegion].bg,
-                borderColor: REGION_META[selectedRegion].border,
-                color: REGION_META[selectedRegion].color,
-              }}
             >
               {selectedRegion}
               <X size={12} />
@@ -147,11 +141,6 @@ export function SidebarFilters({
               type="button"
               className="active-filter-chip"
               onClick={() => onSelectCategory('All')}
-              style={{
-                backgroundColor: CATEGORY_META[selectedCategory].bg,
-                borderColor: CATEGORY_META[selectedCategory].border,
-                color: CATEGORY_META[selectedCategory].color,
-              }}
             >
               {CATEGORY_META[selectedCategory].plural}
               <X size={12} />
@@ -193,23 +182,13 @@ export function SidebarFilters({
                 All <span className="pill-count">{regionCounts.All}</span>
               </button>
               {REGIONS.map((region) => {
-                const meta = REGION_META[region];
                 const isActive = selectedRegion === region;
                 return (
                   <button
                     key={region}
                     type="button"
                     className={`filter-pill ${isActive ? 'is-active' : ''}`}
-                    style={
-                      isActive
-                        ? {
-                            backgroundColor: meta.color,
-                            borderColor: meta.color,
-                            color: '#ffffff',
-                          }
-                        : undefined
-                    }
-                    onClick={() => onSelectRegion(region)}
+                    onClick={() => onSelectRegion(isActive ? 'All' : region)}
                   >
                     {region}
                     <span className="pill-count">{regionCounts[region]}</span>
@@ -241,16 +220,7 @@ export function SidebarFilters({
                     key={category}
                     type="button"
                     className={`filter-pill is-subtle ${isActive ? 'is-active' : ''}`}
-                    style={
-                      isActive
-                        ? {
-                            backgroundColor: meta.color,
-                            borderColor: meta.color,
-                            color: '#ffffff',
-                          }
-                        : undefined
-                    }
-                    onClick={() => onSelectCategory(category)}
+                    onClick={() => onSelectCategory(isActive ? 'All' : category)}
                   >
                     {meta.plural}
                     <span className="pill-count">{count}</span>
@@ -290,7 +260,7 @@ export function SidebarFilters({
                           }
                         : undefined
                     }
-                    onClick={() => onSelectRarity(rarity)}
+                    onClick={() => onSelectRarity(isActive ? 'All' : rarity)}
                   >
                     {meta.label}
                     <span className="pill-count">{count}</span>

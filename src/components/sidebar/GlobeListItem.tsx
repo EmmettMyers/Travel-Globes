@@ -1,5 +1,5 @@
 import { Camera } from 'lucide-react';
-import { GlobeItem, RARITY_META, REGION_META } from '../../data/globes';
+import { GlobeItem, RARITY_META } from '../../data/globes';
 import { isMobileViewport } from '../../utils/viewport';
 import { GlobePhoto } from '../GlobePhoto';
 
@@ -16,7 +16,6 @@ export function GlobeListItem({
   onSelect,
   onCloseSidebar,
 }: GlobeListItemProps) {
-  const regionMeta = REGION_META[globe.region];
   const rarityMeta = RARITY_META[globe.rarity];
 
   return (
@@ -26,19 +25,12 @@ export function GlobeListItem({
         className={`globe-row ${isSelected ? 'is-selected' : ''}`}
         onClick={() => {
           onSelect(globe);
-          if (isMobileViewport()) {
+          if (!isSelected && isMobileViewport()) {
             onCloseSidebar();
           }
         }}
       >
-        <span
-          className="globe-row-thumb"
-          style={{
-            backgroundColor: regionMeta.bg,
-            borderColor: regionMeta.border,
-            color: regionMeta.color,
-          }}
-        >
+        <span className="globe-row-thumb">
           <GlobePhoto
             src={globe.thumbnail ?? globe.image}
             alt={`${globe.name} travel globe`}

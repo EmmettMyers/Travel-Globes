@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import {
   ChevronDown,
   ChevronUp,
-  Globe,
   PanelLeftClose,
   ScrollText,
   Sparkles,
@@ -83,9 +82,6 @@ export function Sidebar({
     >
       <div className="sidebar-header">
         <div className="brand-row">
-          <div className="brand-mark" aria-hidden="true">
-            <Globe size={20} />
-          </div>
           <div className="brand-text">
             <h1>Emmett’s Travel Globes</h1>
             <p className="brand-sub">

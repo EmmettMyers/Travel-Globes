@@ -65,6 +65,9 @@ export function GlobeMap({
 
   useEffect(() => {
     selectedGlobeRef.current = selectedGlobe;
+    if (!selectedGlobe) {
+      mapRef.current?.closePopup();
+    }
   }, [selectedGlobe]);
 
   const expandedClusterKey =
@@ -236,6 +239,12 @@ export function GlobeMap({
         eventHandlers={{
           click: (e) => {
             L.DomEvent.stopPropagation(e);
+            if (selectedGlobeRef.current?.id === globe.id) {
+              selectedGlobeRef.current = null;
+              onSelectGlobe(null);
+              mapRef.current?.closePopup();
+              return;
+            }
             selectedGlobeRef.current = globe;
             onSelectGlobe(globe);
             const map = mapRef.current;
@@ -317,7 +326,7 @@ export function GlobeMap({
           }
 
           if (spiderfiedCluster && spiderfiedCluster.cluster.key === cluster.key) {
-            const lineColor = tile.isDark ? '#ffffff' : '#334155';
+            const lineColor = tile.isDark ? '#fbf3e4' : '#5c3419';
 
             return (
               <Fragment key={`expanded-${cluster.key}`}>
@@ -412,7 +421,7 @@ export function GlobeMap({
         onTriggerView={onTriggerView}
       />
 
-      <MapLegend isDark={Boolean(tile.isDark)} />
+      <MapLegend />
 
       <PhotoLightbox
         globe={lightboxGlobe}

@@ -1,10 +1,5 @@
 import { Camera, Maximize2 } from 'lucide-react';
-import {
-  CATEGORY_META,
-  GlobeItem,
-  RARITY_META,
-  REGION_META,
-} from '../../data/globes';
+import { GlobeItem, RARITY_META } from '../../data/globes';
 import { GlobePhoto } from '../GlobePhoto';
 
 interface GlobePopupProps {
@@ -13,12 +8,10 @@ interface GlobePopupProps {
 }
 
 export function GlobePopup({ globe, onOpenLightbox }: GlobePopupProps) {
-  const regionMeta = REGION_META[globe.region];
-  const categoryMeta = CATEGORY_META[globe.category];
   const rarityMeta = RARITY_META[globe.rarity];
 
   const fallback = (
-    <div className="popup-photo-placeholder" style={{ color: regionMeta.color }}>
+    <div className="popup-photo-placeholder">
       <Camera size={22} strokeWidth={1.75} />
       <span className="placeholder-label">Globe photo placeholder</span>
     </div>
@@ -26,15 +19,11 @@ export function GlobePopup({ globe, onOpenLightbox }: GlobePopupProps) {
 
   return (
     <div className="popup-card">
-      <div
-        className="popup-photo-slot"
-        style={{ backgroundColor: regionMeta.bg }}
-      >
+      <div className="popup-photo-slot">
         {globe.image ? (
           <button
             type="button"
             className="popup-photo-btn"
-            style={{ color: regionMeta.color }}
             onClick={(e) => {
               e.stopPropagation();
               onOpenLightbox(globe);
@@ -62,29 +51,6 @@ export function GlobePopup({ globe, onOpenLightbox }: GlobePopupProps) {
       </div>
 
       <div className="popup-body">
-        <div className="popup-badges">
-          <span
-            className="popup-pill"
-            style={{
-              color: regionMeta.color,
-              backgroundColor: regionMeta.bg,
-              borderColor: regionMeta.border,
-            }}
-          >
-            {globe.region}
-          </span>
-          <span
-            className="popup-pill"
-            style={{
-              color: categoryMeta.color,
-              backgroundColor: categoryMeta.bg,
-              borderColor: categoryMeta.border,
-            }}
-          >
-            {globe.category}
-          </span>
-        </div>
-
         <h3 className="popup-title">{globe.name}</h3>
         <p className="popup-subtitle">{globe.subtitle}</p>
 
@@ -94,6 +60,14 @@ export function GlobePopup({ globe, onOpenLightbox }: GlobePopupProps) {
             <span className="popup-field-value" style={{ color: rarityMeta.color }}>
               {rarityMeta.label}
             </span>
+          </div>
+          <div className="popup-field">
+            <span className="popup-field-label">Region</span>
+            <span className="popup-field-value">{globe.region}</span>
+          </div>
+          <div className="popup-field">
+            <span className="popup-field-label">Type</span>
+            <span className="popup-field-value">{globe.category}</span>
           </div>
           <div className="popup-field">
             <span className="popup-field-label">Size</span>

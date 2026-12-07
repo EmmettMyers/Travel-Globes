@@ -4,8 +4,9 @@
 .globe-popup .leaflet-popup-content-wrapper {
   border-radius: 13px;
   padding: 0;
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
-  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: var(--wood-grain-oak);
+  box-shadow: var(--shadow-lg);
+  border: 1.5px solid var(--wood-trim);
   overflow: hidden;
 }
 
@@ -16,6 +17,8 @@
 }
 
 .globe-popup .leaflet-popup-tip {
+  background: #f3e8d6;
+  border: 1.5px solid var(--wood-trim);
   box-shadow: none;
 }
 
@@ -27,11 +30,14 @@
 .popup-photo-slot {
   width: 100%;
   aspect-ratio: 1 / 1;
+  background: var(--wood-grain-oak-panel);
+  color: var(--wood-mid);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
   position: relative;
+  border-bottom: 2px solid var(--wood-trim);
 }
 
 .popup-photo-btn {
@@ -41,13 +47,14 @@
   padding: 0;
   border: none;
   background: transparent;
+  color: inherit;
   cursor: zoom-in;
   position: relative;
   overflow: hidden;
 }
 
 .popup-photo-btn:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--brass-bright);
   outline-offset: -2px;
 }
 
@@ -76,8 +83,8 @@
   width: 26px;
   height: 26px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.64);
-  color: #ffffff;
+  background: rgba(43, 24, 13, 0.72);
+  color: var(--ink-on-wood);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -101,7 +108,7 @@
   position: fixed;
   inset: 0;
   z-index: 2000;
-  background: rgba(15, 23, 42, 0.86);
+  background: rgba(24, 13, 6, 0.88);
   backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
@@ -117,24 +124,25 @@
   width: 40px;
   height: 40px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(15, 23, 42, 0.65);
-  color: #ffffff;
+  border: 1px solid rgba(222, 190, 145, 0.32);
+  background: rgba(58, 33, 18, 0.78);
+  color: var(--ink-on-wood);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background 0.14s ease, transform 0.14s ease;
+  transition: background var(--hover-duration) var(--hover-ease),
+    border-color var(--hover-duration) var(--hover-ease);
   z-index: 2001;
 }
 
 .photo-lightbox-close:hover {
-  background: rgba(15, 23, 42, 0.9);
-  transform: scale(1.06);
+  background: rgba(30, 16, 8, 0.94);
+  border-color: rgba(222, 190, 145, 0.48);
 }
 
 .photo-lightbox-close:focus-visible {
-  outline: 2px solid #ffffff;
+  outline: 2px solid var(--brass-bright);
   outline-offset: 2px;
 }
 
@@ -159,8 +167,9 @@
   height: auto;
   object-fit: contain;
   border-radius: 12px;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48);
-  background: rgba(15, 23, 42, 0.4);
+  border: 2px solid rgba(196, 154, 108, 0.45);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.54);
+  background: rgba(38, 20, 10, 0.5);
 }
 
 .photo-lightbox-caption {
@@ -169,7 +178,7 @@
   align-items: center;
   gap: 2px;
   text-align: center;
-  color: #f8fafc;
+  color: var(--ink-on-wood);
 }
 
 .photo-lightbox-title {
@@ -181,7 +190,7 @@
 
 .photo-lightbox-subtitle {
   font-size: 0.8rem;
-  color: rgba(248, 250, 252, 0.74);
+  color: var(--ink-on-wood-muted);
 }
 
 @keyframes lightbox-fade-in {
@@ -224,30 +233,25 @@
 }
 
 .globe-popup .leaflet-popup-close-button {
-  background: rgba(255, 255, 255, 0.85) !important;
+  background: rgba(251, 244, 232, 0.92) !important;
+  border: 1px solid rgba(123, 78, 45, 0.35);
   border-radius: 999px;
   width: 24px !important;
   height: 24px !important;
-  line-height: 24px !important;
+  line-height: 22px !important;
   top: 7px !important;
   right: 7px !important;
-  color: #334155 !important;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.14);
+  color: var(--wood-dark) !important;
+  box-shadow: 0 2px 6px rgba(38, 20, 10, 0.2);
+  transition: background var(--hover-duration) var(--hover-ease),
+    border-color var(--hover-duration) var(--hover-ease),
+    color var(--hover-duration) var(--hover-ease);
 }
 
-.popup-badges {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 7px;
-}
-
-.popup-pill {
-  font-size: 0.67rem;
-  font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 999px;
-  border: 1px solid transparent;
+.globe-popup .leaflet-popup-close-button:hover {
+  background: var(--bg-muted) !important;
+  border-color: var(--wood-warm);
+  color: var(--wood-darkest) !important;
 }
 
 .popup-title {

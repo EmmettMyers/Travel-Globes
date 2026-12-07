@@ -68,10 +68,14 @@ export default function App() {
 
   const handleSelectGlobeFromSidebar = useCallback(
     (globe: GlobeItem) => {
+      if (selectedGlobe?.id === globe.id) {
+        setSelectedGlobe(null);
+        return;
+      }
       setSelectedGlobe(globe);
       issueViewCommand({ type: 'globe', globe });
     },
-    [issueViewCommand]
+    [selectedGlobe, issueViewCommand]
   );
 
   const handleTriggerView = useCallback(

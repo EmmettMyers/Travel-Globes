@@ -3,19 +3,11 @@ import { ChevronDown, Map as MapIcon } from 'lucide-react';
 import { RARITIES, RARITY_META } from '../../data/globes';
 import { LegendCategoryGlyph } from './mapIcons';
 
-interface MapLegendProps {
-  isDark: boolean;
-}
-
-export function MapLegend({ isDark }: MapLegendProps) {
+export function MapLegend() {
   const [minimized, setMinimized] = useState(false);
 
   return (
-    <div
-      className={`map-legend ${isDark ? 'is-dark' : ''} ${
-        minimized ? 'is-minimized' : ''
-      }`}
-    >
+    <div className={`map-legend ${minimized ? 'is-minimized' : ''}`}>
       <button
         type="button"
         className="legend-header"
