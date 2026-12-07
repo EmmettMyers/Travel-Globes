@@ -7,6 +7,7 @@ import {
   PanelLeftClose,
   ScrollText,
   Search,
+  SlidersHorizontal,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -50,6 +51,7 @@ export function Sidebar({
   onClose,
 }: SidebarProps) {
   const [showRules, setShowRules] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [loadedImages, setLoadedImages] = useState<Record<string, boolean>>({});
   const [collapsedRegions, setCollapsedRegions] = useState<
@@ -93,10 +95,12 @@ export function Sidebar({
     return groups;
   }, [filteredGlobes]);
 
+  const activeFilterCount =
+    (selectedRegion !== 'All' ? 1 : 0) +
+    (selectedCategory !== 'All' ? 1 : 0);
+
   const hasActiveFilters =
-    selectedRegion !== 'All' ||
-    selectedCategory !== 'All' ||
-    searchQuery.trim() !== '';
+    activeFilterCount > 0 || searchQuery.trim() !== '';
 
   return (
     <aside
@@ -152,128 +156,196 @@ export function Sidebar({
 
       {/* Search & Filters */}
       <div className="sidebar-filters">
-        <div className="search-field">
-          <Search size={15} className="search-icon" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search cities, states, landmarks..."
-            aria-label="Search travel globes"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              className="search-clear"
-              onClick={() => onSearchChange('')}
-              aria-label="Clear search"
-            >
-              <X size={14} />
-            </button>
-          )}
-        </div>
-
-        {/* Region Filter Pills */}
-        <div className="filter-section">
-          <div className="filter-label-row">
-            <span className="filter-label">Region</span>
-            {hasActiveFilters && (
+        <div className="search-row">
+          <div className="search-field">
+            <Search size={15} className="search-icon" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder="Search globes"
+              aria-label="Search travel globes"
+            />
+            {searchQuery && (
               <button
                 type="button"
-                className="reset-link"
-                onClick={() => {
-                  onSelectRegion('All');
-                  onSelectCategory('All');
-                  onSearchChange('');
-                }}
+                className="search-clear"
+                onClick={() => onSearchChange('')}
+                aria-label="Clear search"
               >
-                Reset filters
+                <X size={14} />
               </button>
             )}
           </div>
-          <div className="pill-row">
-            <button
-              type="button"
-              className={`filter-pill ${selectedRegion === 'All' ? 'is-active' : ''}`}
-              onClick={() => onSelectRegion('All')}
-            >
-              All <span className="pill-count">{regionCounts.All}</span>
-            </button>
-            {REGIONS.map((region) => {
-              const meta = REGION_META[region];
-              const isActive = selectedRegion === region;
-              return (
-                <button
-                  key={region}
-                  type="button"
-                  className={`filter-pill ${isActive ? 'is-active' : ''}`}
-                  style={
-                    isActive
-                      ? {
-                          backgroundColor: meta.color,
-                          borderColor: meta.color,
-                          color: '#ffffff',
-                        }
-                      : undefined
-                  }
-                  onClick={() => onSelectRegion(region)}
-                >
-                  <span
-                    className="pill-dot"
-                    style={{ backgroundColor: isActive ? '#ffffff' : meta.color }}
-                  />
-                  {region}
-                  <span className="pill-count">{regionCounts[region]}</span>
-                </button>
-              );
-            })}
-          </div>
+
+          <button
+            type="button"
+            className={`filters-toggle-btn ${showFilters ? 'is-open' : ''} ${
+              activeFilterCount > 0 ? 'has-active' : ''
+            }`}
+            onClick={() => setShowFilters((v) => !v)}
+            aria-expanded={showFilters}
+            aria-controls="sidebar-filter-panel"
+            aria-label={
+              activeFilterCount > 0
+                ? `Toggle filters (${activeFilterCount} active)`
+                : 'Toggle filters'
+            }
+          >
+            <SlidersHorizontal size={14} />
+            <span>Filters</span>
+            {activeFilterCount > 0 && (
+              <span className="filters-badge">{activeFilterCount}</span>
+            )}
+          </button>
         </div>
 
-        {/* Category Filter Pills */}
-        <div className="filter-section">
-          <div className="filter-label-row">
-            <span className="filter-label">Type</span>
-            <span className="results-counter">
-              Showing {filteredGlobes.length} of {GLOBES.length}
+        {!showFilters && activeFilterCount > 0 && (
+          <div className="active-filters-bar">
+            {selectedRegion !== 'All' && (
+              <button
+                type="button"
+                className="active-filter-chip"
+                onClick={() => onSelectRegion('All')}
+                style={{
+                  backgroundColor: REGION_META[selectedRegion].bg,
+                  borderColor: REGION_META[selectedRegion].border,
+                  color: REGION_META[selectedRegion].color,
+                }}
+              >
+                <span
+                  className="pill-dot"
+                  style={{ backgroundColor: REGION_META[selectedRegion].color }}
+                />
+                {selectedRegion}
+                <X size={12} />
+              </button>
+            )}
+            {selectedCategory !== 'All' && (
+              <button
+                type="button"
+                className="active-filter-chip"
+                onClick={() => onSelectCategory('All')}
+                style={{
+                  borderColor: CATEGORY_META[selectedCategory].color,
+                  color: CATEGORY_META[selectedCategory].color,
+                }}
+              >
+                {CATEGORY_META[selectedCategory].plural}
+                <X size={12} />
+              </button>
+            )}
+            <span className="results-counter active-filters-count">
+              {filteredGlobes.length} of {GLOBES.length}
             </span>
           </div>
-          <div className="pill-row">
-            <button
-              type="button"
-              className={`filter-pill is-subtle ${selectedCategory === 'All' ? 'is-active' : ''}`}
-              onClick={() => onSelectCategory('All')}
-            >
-              All <span className="pill-count">{categoryCounts.All}</span>
-            </button>
-            {CATEGORIES.map((category) => {
-              const count = categoryCounts[category];
-              if (count === 0 && selectedCategory !== category) return null;
-              const meta = CATEGORY_META[category];
-              const isActive = selectedCategory === category;
-              return (
+        )}
+
+        {showFilters && (
+          <div id="sidebar-filter-panel" className="filter-panel">
+            {/* Region Filter Pills */}
+            <div className="filter-section">
+              <div className="filter-label-row">
+                <span className="filter-label">Region</span>
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    className="reset-link"
+                    onClick={() => {
+                      onSelectRegion('All');
+                      onSelectCategory('All');
+                      onSearchChange('');
+                    }}
+                  >
+                    Reset filters
+                  </button>
+                )}
+              </div>
+              <div className="pill-row">
                 <button
-                  key={category}
                   type="button"
-                  className={`filter-pill is-subtle ${isActive ? 'is-active' : ''}`}
-                  style={
-                    isActive
-                      ? {
-                          backgroundColor: meta.color,
-                          borderColor: meta.color,
-                          color: '#ffffff',
-                        }
-                      : undefined
-                  }
-                  onClick={() => onSelectCategory(category)}
+                  className={`filter-pill ${selectedRegion === 'All' ? 'is-active' : ''}`}
+                  onClick={() => onSelectRegion('All')}
                 >
-                  {meta.plural}
-                  <span className="pill-count">{count}</span>
+                  All <span className="pill-count">{regionCounts.All}</span>
                 </button>
-              );
-            })}
+                {REGIONS.map((region) => {
+                  const meta = REGION_META[region];
+                  const isActive = selectedRegion === region;
+                  return (
+                    <button
+                      key={region}
+                      type="button"
+                      className={`filter-pill ${isActive ? 'is-active' : ''}`}
+                      style={
+                        isActive
+                          ? {
+                              backgroundColor: meta.color,
+                              borderColor: meta.color,
+                              color: '#ffffff',
+                            }
+                          : undefined
+                      }
+                      onClick={() => onSelectRegion(region)}
+                    >
+                      <span
+                        className="pill-dot"
+                        style={{ backgroundColor: isActive ? '#ffffff' : meta.color }}
+                      />
+                      {region}
+                      <span className="pill-count">{regionCounts[region]}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Category Filter Pills */}
+            <div className="filter-section">
+              <div className="filter-label-row">
+                <span className="filter-label">Type</span>
+                <span className="results-counter">
+                  Showing {filteredGlobes.length} of {GLOBES.length}
+                </span>
+              </div>
+              <div className="pill-row">
+                <button
+                  type="button"
+                  className={`filter-pill is-subtle ${selectedCategory === 'All' ? 'is-active' : ''}`}
+                  onClick={() => onSelectCategory('All')}
+                >
+                  All <span className="pill-count">{categoryCounts.All}</span>
+                </button>
+                {CATEGORIES.map((category) => {
+                  const count = categoryCounts[category];
+                  if (count === 0 && selectedCategory !== category) return null;
+                  const meta = CATEGORY_META[category];
+                  const isActive = selectedCategory === category;
+                  return (
+                    <button
+                      key={category}
+                      type="button"
+                      className={`filter-pill is-subtle ${isActive ? 'is-active' : ''}`}
+                      style={
+                        isActive
+                          ? {
+                              backgroundColor: meta.color,
+                              borderColor: meta.color,
+                              color: '#ffffff',
+                            }
+                          : undefined
+                      }
+                      onClick={() => onSelectCategory(category)}
+                    >
+                      {meta.plural}
+                      <span className="pill-count">{count}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* Scrollable Globe List */}

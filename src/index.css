@@ -202,10 +202,18 @@ body,
   background: #ffffff;
 }
 
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .search-field {
   position: relative;
   display: flex;
   align-items: center;
+  flex: 1;
+  min-width: 0;
 }
 
 .search-icon {
@@ -256,6 +264,101 @@ body,
 .search-clear:hover {
   background: var(--bg-muted);
   color: var(--ink);
+}
+
+.filters-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 11px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  white-space: nowrap;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.filters-toggle-btn:hover {
+  background: var(--bg-muted);
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.filters-toggle-btn.has-active:not(.is-open) {
+  background: #ffffff;
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.filters-toggle-btn.is-open {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+}
+
+.filters-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.filters-toggle-btn.is-open .filters-badge {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.active-filters-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.active-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.14s ease;
+}
+
+.active-filter-chip:hover {
+  opacity: 0.8;
+}
+
+.active-filters-count {
+  margin-left: auto;
+}
+
+.filter-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding-top: 2px;
 }
 
 .filter-section {
