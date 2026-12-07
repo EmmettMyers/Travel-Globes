@@ -42,7 +42,6 @@ interface GlobeMapProps {
   onSelectGlobe: (globe: GlobeItem | null) => void;
   viewCommand: ViewCommand | null;
   onTriggerView: (type: 'us' | 'world') => void;
-  sidebarOpen: boolean;
 }
 
 const TILE_LAYERS: Record<
@@ -203,7 +202,6 @@ function MapController({
   globes,
   viewCommand,
   mapRef,
-  sidebarOpen,
   onMapReady,
   onZoomChange,
   onCollapseSpiderfy,
@@ -212,7 +210,6 @@ function MapController({
   globes: GlobeItem[];
   viewCommand: ViewCommand | null;
   mapRef: React.MutableRefObject<L.Map | null>;
-  sidebarOpen: boolean;
   onMapReady: (map: L.Map) => void;
   onZoomChange: (zoom: number) => void;
   onCollapseSpiderfy: () => void;
@@ -242,15 +239,18 @@ function MapController({
     },
   });
 
-  // Recalculate Leaflet viewport when sidebar collapses/expands on desktop
+  // Keep Leaflet viewport in sync as container resizes (e.g. sidebar toggle)
+  // without auto-panning, which otherwise jumps opposite the sidebar transition.
   useEffect(() => {
-    const t1 = window.setTimeout(() => map.invalidateSize(), 50);
-    const t2 = window.setTimeout(() => map.invalidateSize(), 280);
+    const container = map.getContainer();
+    const observer = new ResizeObserver(() => {
+      map.invalidateSize({ pan: false, animate: false, debounceMoveend: true });
+    });
+    observer.observe(container);
     return () => {
-      window.clearTimeout(t1);
-      window.clearTimeout(t2);
+      observer.disconnect();
     };
-  }, [sidebarOpen, map]);
+  }, [map]);
 
   // On mobile viewports, fit the entire continental US on initial load
   useEffect(() => {
@@ -335,12 +335,21 @@ function MapController({
         onFocusGlobeReady(target.id, stillClusteredKey);
       };
 
-      map.once('moveend', finish);
-      const fallbackTimer = window.setTimeout(finish, 1150);
+      const alreadyThere =
+        Math.abs(map.getZoom() - finalZoom) < 0.05 &&
+        map.getCenter().distanceTo(centered) < 20;
+
+      if (alreadyThere) {
+        finish();
+        return;
+      }
 
       map.flyTo(centered, finalZoom, {
         duration: 0.95,
       });
+
+      map.once('moveend', finish);
+      const fallbackTimer = window.setTimeout(finish, 1150);
 
       return () => {
         map.off('moveend', finish);
@@ -358,7 +367,6 @@ export function GlobeMap({
   onSelectGlobe,
   viewCommand,
   onTriggerView,
-  sidebarOpen,
 }: GlobeMapProps) {
   const [mapTheme, setMapTheme] = useState<MapTheme>('atlas');
   const [styleMenuOpen, setStyleMenuOpen] = useState(false);
@@ -437,14 +445,21 @@ export function GlobeMap({
     };
   }, [expandedClusterKey, clusters, mapInstance, currentZoom]);
 
-  // Open pending popup once the target marker has mounted (e.g. after zooming/spiderfying)
+  // Open pending popup once the target marker and its Popup have finished mounting
   useEffect(() => {
     if (!pendingPopupId) return;
     const marker = markerRefs.current.get(pendingPopupId);
-    if (marker) {
-      marker.openPopup();
+    if (!marker) return;
+
+    const timer = window.setTimeout(() => {
+      const currentMarker = markerRefs.current.get(pendingPopupId);
+      if (currentMarker && currentMarker.getPopup()) {
+        currentMarker.openPopup();
+      }
       setPendingPopupId(null);
-    }
+    }, 50);
+
+    return () => window.clearTimeout(timer);
   }, [pendingPopupId, clusters, spiderfiedCluster]);
 
   const spiderfiedIds = useMemo(() => {
@@ -670,7 +685,6 @@ export function GlobeMap({
           globes={globes}
           viewCommand={viewCommand}
           mapRef={mapRef}
-          sidebarOpen={sidebarOpen}
           onMapReady={handleMapReady}
           onZoomChange={setCurrentZoom}
           onCollapseSpiderfy={handleCollapseSpiderfy}

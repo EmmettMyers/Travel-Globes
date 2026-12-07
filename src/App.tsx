@@ -121,7 +121,6 @@ export default function App() {
           onSelectGlobe={setSelectedGlobe}
           viewCommand={viewCommand}
           onTriggerView={handleTriggerView}
-          sidebarOpen={sidebarOpen}
         />
       </main>
     </div>
