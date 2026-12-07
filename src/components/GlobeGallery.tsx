@@ -56,6 +56,9 @@ export function GlobeGallery({
   const [sortBy, setSortBy] = useState<GallerySort>('rarity');
   const [sortMenuOpen, setSortMenuOpen] = useState(false);
   const [lightboxGlobeId, setLightboxGlobeId] = useState<string | null>(null);
+  const [highlightedGlobeId, setHighlightedGlobeId] = useState<string | null>(
+    null
+  );
   const sortDropdownRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Map<string, HTMLElement>>(new Map());
 
@@ -108,13 +111,20 @@ export function GlobeGallery({
     }
   }, [globes, sortBy]);
 
-  // Smoothly scroll to the globe card when chosen from the sidebar
+  // Smoothly scroll to the globe card when chosen from the sidebar and briefly highlight it
   useEffect(() => {
     if (!scrollCommand) return;
     const card = cardRefs.current.get(scrollCommand.globeId);
     if (card) {
       card.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
+    setHighlightedGlobeId(scrollCommand.globeId);
+    const timer = window.setTimeout(() => {
+      setHighlightedGlobeId((current) =>
+        current === scrollCommand.globeId ? null : current
+      );
+    }, 1600);
+    return () => window.clearTimeout(timer);
   }, [scrollCommand]);
 
   const lightboxIndex = useMemo(() => {
@@ -229,7 +239,7 @@ export function GlobeGallery({
                       cardRefs.current.delete(globe.id);
                     }
                   }}
-                  className="gallery-card"
+                  className={`gallery-card ${highlightedGlobeId === globe.id ? 'is-highlighted' : ''}`}
                 >
                   <div className="gallery-card-photo-slot">
                     <button
