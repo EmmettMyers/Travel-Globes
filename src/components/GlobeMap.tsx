@@ -18,6 +18,7 @@ import {
   shouldSpiderfyCluster,
 } from '../utils/mapClustering';
 import { isMobileViewport } from '../utils/viewport';
+import { ViewMode } from './ViewModeToggle';
 import { GlobePopup } from './map/GlobePopup';
 import { MapController, ViewCommand } from './map/MapController';
 import { MapControls } from './map/MapControls';
@@ -40,6 +41,8 @@ interface GlobeMapProps {
   onSelectGlobe: (globe: GlobeItem | null) => void;
   viewCommand: ViewCommand | null;
   onTriggerView: (type: 'us' | 'world') => void;
+  viewMode: ViewMode;
+  onChangeViewMode: (mode: ViewMode) => void;
 }
 
 export function GlobeMap({
@@ -48,8 +51,9 @@ export function GlobeMap({
   onSelectGlobe,
   viewCommand,
   onTriggerView,
+  viewMode,
+  onChangeViewMode,
 }: GlobeMapProps) {
-  const [mapTheme, setMapTheme] = useState<MapTheme>('atlas');
   const [mapInstance, setMapInstance] = useState<L.Map | null>(null);
   const [currentZoom, setCurrentZoom] = useState<number>(4);
   const [expandedCluster, setExpandedCluster] = useState<{
@@ -175,7 +179,7 @@ export function GlobeMap({
     return map;
   }, [clusters]);
 
-  const tile = TILE_LAYERS[mapTheme];
+  const tile = TILE_LAYERS.atlas;
 
   const handleClusterClick = useCallback(
     (cluster: GlobeCluster) => {
@@ -306,7 +310,7 @@ export function GlobeMap({
         worldCopyJump={true}
         className="leaflet-canvas"
       >
-        <TileLayer key={mapTheme} url={tile.url} attribution={tile.attribution} />
+        <TileLayer url={tile.url} attribution={tile.attribution} />
         <ZoomControl position="bottomright" />
         <MapController
           globes={globes}
@@ -415,9 +419,9 @@ export function GlobeMap({
       </MapContainer>
 
       <MapControls
-        mapTheme={mapTheme}
-        onSelectTheme={setMapTheme}
         onTriggerView={onTriggerView}
+        viewMode={viewMode}
+        onChangeViewMode={onChangeViewMode}
       />
 
       <MapLegend />

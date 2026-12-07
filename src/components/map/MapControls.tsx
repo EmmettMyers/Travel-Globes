@@ -1,45 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
-import { Check, Globe2, Layers } from 'lucide-react';
-import { MapTheme, TILE_LAYERS } from './mapConfig';
+import { Globe2 } from 'lucide-react';
+import { ViewMode, ViewModeToggle } from '../ViewModeToggle';
 import { UsSilhouetteIcon } from './mapIcons';
 
 interface MapControlsProps {
-  mapTheme: MapTheme;
-  onSelectTheme: (theme: MapTheme) => void;
   onTriggerView: (type: 'us' | 'world') => void;
+  viewMode: ViewMode;
+  onChangeViewMode: (mode: ViewMode) => void;
 }
 
-const THEME_KEYS: MapTheme[] = ['atlas', 'clean', 'streets', 'satellite'];
-
 export function MapControls({
-  mapTheme,
-  onSelectTheme,
   onTriggerView,
+  viewMode,
+  onChangeViewMode,
 }: MapControlsProps) {
-  const [styleMenuOpen, setStyleMenuOpen] = useState(false);
-  const styleDropdownRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!styleMenuOpen) return;
-    const handlePointerDown = (e: MouseEvent) => {
-      if (
-        styleDropdownRef.current &&
-        !styleDropdownRef.current.contains(e.target as Node)
-      ) {
-        setStyleMenuOpen(false);
-      }
-    };
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setStyleMenuOpen(false);
-    };
-    document.addEventListener('mousedown', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [styleMenuOpen]);
-
   return (
     <div className="map-floating-controls">
       <div className="control-group" role="group" aria-label="Quick map views">
@@ -52,6 +25,7 @@ export function MapControls({
           <UsSilhouetteIcon />
           <span>US</span>
         </button>
+        <span className="control-group-divider" aria-hidden="true" />
         <button
           type="button"
           className="map-ctrl-btn"
@@ -63,43 +37,10 @@ export function MapControls({
         </button>
       </div>
 
-      <div className="style-dropdown" ref={styleDropdownRef}>
-        <button
-          type="button"
-          className={`style-dropdown-trigger ${styleMenuOpen ? 'is-open' : ''}`}
-          onClick={() => setStyleMenuOpen((open) => !open)}
-          aria-haspopup="menu"
-          aria-expanded={styleMenuOpen}
-          aria-label={`Change map style (current: ${TILE_LAYERS[mapTheme].label})`}
-          title={`Map style: ${TILE_LAYERS[mapTheme].label}`}
-        >
-          <Layers size={15} />
-        </button>
-
-        {styleMenuOpen && (
-          <div className="style-dropdown-menu" role="menu" aria-label="Map style">
-            {THEME_KEYS.map((themeKey) => {
-              const isActive = mapTheme === themeKey;
-              return (
-                <button
-                  key={themeKey}
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={isActive}
-                  className={`style-dropdown-item ${isActive ? 'is-active' : ''}`}
-                  onClick={() => {
-                    onSelectTheme(themeKey);
-                    setStyleMenuOpen(false);
-                  }}
-                >
-                  <span>{TILE_LAYERS[themeKey].label}</span>
-                  {isActive && <Check size={14} />}
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
+      <ViewModeToggle
+        viewMode={viewMode}
+        onChangeViewMode={onChangeViewMode}
+      />
     </div>
   );
 }

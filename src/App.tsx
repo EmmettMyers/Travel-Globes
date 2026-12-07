@@ -1,8 +1,10 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { PanelLeftOpen } from 'lucide-react';
 import { Category, GLOBES, GlobeItem, GlobeRarity, Region } from './data/globes';
+import { GlobeGallery } from './components/GlobeGallery';
 import { GlobeMap, ViewCommand } from './components/GlobeMap';
 import { Sidebar } from './components/Sidebar';
+import { ViewMode } from './components/ViewModeToggle';
 import { isMobileViewport } from './utils/viewport';
 
 export default function App() {
@@ -12,6 +14,7 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedGlobe, setSelectedGlobe] = useState<GlobeItem | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(() => !isMobileViewport());
+  const [viewMode, setViewMode] = useState<ViewMode>('map');
 
   const commandCounter = useRef(0);
   const [viewCommand, setViewCommand] = useState<ViewCommand | null>(null);
@@ -86,6 +89,33 @@ export default function App() {
     [issueViewCommand]
   );
 
+  const handleChangeViewMode = useCallback(
+    (mode: ViewMode) => {
+      if (mode === viewMode) return;
+      setViewMode(mode);
+      if (mode === 'map') {
+        if (selectedGlobe) {
+          issueViewCommand({ type: 'globe', globe: selectedGlobe });
+        } else if (selectedRegion !== 'All') {
+          const regionItems = GLOBES.filter((g) => g.region === selectedRegion);
+          issueViewCommand({ type: 'fit', items: regionItems });
+        } else {
+          setViewCommand(null);
+        }
+      }
+    },
+    [viewMode, selectedGlobe, selectedRegion, issueViewCommand]
+  );
+
+  const handleLocateOnMap = useCallback(
+    (globe: GlobeItem) => {
+      setSelectedGlobe(globe);
+      setViewMode('map');
+      issueViewCommand({ type: 'globe', globe });
+    },
+    [issueViewCommand]
+  );
+
   return (
     <div className="app-shell">
       {!sidebarOpen && (
@@ -125,13 +155,26 @@ export default function App() {
       />
 
       <main className="map-main">
-        <GlobeMap
-          globes={filteredGlobes}
-          selectedGlobe={selectedGlobe}
-          onSelectGlobe={setSelectedGlobe}
-          viewCommand={viewCommand}
-          onTriggerView={handleTriggerView}
-        />
+        {viewMode === 'map' ? (
+          <GlobeMap
+            globes={filteredGlobes}
+            selectedGlobe={selectedGlobe}
+            onSelectGlobe={setSelectedGlobe}
+            viewCommand={viewCommand}
+            onTriggerView={handleTriggerView}
+            viewMode={viewMode}
+            onChangeViewMode={handleChangeViewMode}
+          />
+        ) : (
+          <GlobeGallery
+            globes={filteredGlobes}
+            selectedGlobe={selectedGlobe}
+            onSelectGlobe={setSelectedGlobe}
+            onLocateOnMap={handleLocateOnMap}
+            viewMode={viewMode}
+            onChangeViewMode={handleChangeViewMode}
+          />
+        )}
       </main>
     </div>
   );

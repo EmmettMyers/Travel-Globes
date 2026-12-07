@@ -80,6 +80,14 @@
   gap: 2px;
 }
 
+.control-group-divider {
+  width: 1px;
+  height: 16px;
+  margin: 0 2px;
+  background: var(--border-strong);
+  flex-shrink: 0;
+}
+
 .map-ctrl-btn {
   display: inline-flex;
   align-items: center;

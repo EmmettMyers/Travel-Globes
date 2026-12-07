@@ -146,6 +146,58 @@
   outline-offset: 2px;
 }
 
+.photo-lightbox-nav {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(222, 190, 145, 0.32);
+  background: rgba(58, 33, 18, 0.78);
+  color: var(--ink-on-wood);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background var(--hover-duration) var(--hover-ease),
+    border-color var(--hover-duration) var(--hover-ease);
+  z-index: 2001;
+}
+
+.photo-lightbox-nav:hover {
+  background: rgba(30, 16, 8, 0.94);
+  border-color: rgba(222, 190, 145, 0.48);
+}
+
+.photo-lightbox-nav:focus-visible {
+  outline: 2px solid var(--brass-bright);
+  outline-offset: 2px;
+}
+
+.photo-lightbox-prev {
+  left: 18px;
+}
+
+.photo-lightbox-next {
+  right: 18px;
+}
+
+@media (max-width: 600px) {
+  .photo-lightbox-nav {
+    width: 36px;
+    height: 36px;
+  }
+
+  .photo-lightbox-prev {
+    left: 10px;
+  }
+
+  .photo-lightbox-next {
+    right: 10px;
+  }
+}
+
 .photo-lightbox-content {
   margin: 0;
   display: flex;
