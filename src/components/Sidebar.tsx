@@ -120,7 +120,16 @@ export function Sidebar({
                 <h2 className="notes-section-title">Rules</h2>
                 <ul className="rules-list">
                   {RULES.map((rule, idx) => (
-                    <li key={idx}>{rule}</li>
+                    <li key={idx}>
+                      {rule.text}
+                      {rule.subrules && rule.subrules.length > 0 && (
+                        <ul className="rules-sublist">
+                          {rule.subrules.map((subrule, subIdx) => (
+                            <li key={subIdx}>{subrule}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </li>
                   ))}
                 </ul>
               </div>

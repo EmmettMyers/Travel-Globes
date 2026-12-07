@@ -17,10 +17,20 @@ export interface GlobeItem {
   thumbnail?: string;
 }
 
-export const RULES: string[] = [
-  'Can be a city, state, landmark, or country',
-  'Cannot be a duplicate',
-  'Has to be a place I’ve been to OR a place my family has been to AND they bought the globe there',
+export interface CollectionRule {
+  text: string;
+  subrules?: string[];
+}
+
+export const RULES: CollectionRule[] = [
+  { text: 'Can be a city, state, landmark, or country' },
+  { text: 'Cannot be a duplicate' },
+  {
+    text: 'Must be a place I’ve visited',
+    subrules: [
+      'On rare occasions, I’ll make an exception for a globe gifted by family',
+    ],
+  },
 ];
 
 export const REGIONS: Region[] = ['West', 'Central', 'South', 'East', 'International'];
