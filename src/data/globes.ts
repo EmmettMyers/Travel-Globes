@@ -25,7 +25,6 @@ export const RULES: string[] = [
 
 export const REGIONS: Region[] = ['West', 'Central', 'South', 'East', 'International'];
 export const CATEGORIES: Category[] = ['City', 'State', 'Country', 'Landmark'];
-export const SIZES: GlobeSize[] = ['Small', 'Medium', 'Large'];
 export const RARITIES: GlobeRarity[] = ['Common', 'Uncommon', 'Rare', 'Legendary'];
 
 export const REGION_META: Record<
@@ -95,30 +94,6 @@ export const CATEGORY_META: Record<
     border: '#fed7aa',
     plural: 'Landmarks',
     zoom: 13,
-  },
-};
-
-export const SIZE_META: Record<
-  GlobeSize,
-  { color: string; bg: string; border: string; label: string }
-> = {
-  Small: {
-    color: '#0891b2',
-    bg: '#ecfeff',
-    border: '#a5f3fc',
-    label: 'Small',
-  },
-  Medium: {
-    color: '#475569',
-    bg: '#f1f5f9',
-    border: '#cbd5e1',
-    label: 'Medium',
-  },
-  Large: {
-    color: '#b45309',
-    bg: '#fffbeb',
-    border: '#fcd34d',
-    label: 'Large',
   },
 };
 

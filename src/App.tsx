@@ -3,6 +3,7 @@ import { PanelLeftOpen } from 'lucide-react';
 import { Category, GLOBES, GlobeItem, GlobeRarity, Region } from './data/globes';
 import { GlobeMap, ViewCommand } from './components/GlobeMap';
 import { Sidebar } from './components/Sidebar';
+import { isMobileViewport } from './utils/viewport';
 
 export default function App() {
   const [selectedRegion, setSelectedRegion] = useState<Region | 'All'>('All');
@@ -10,9 +11,7 @@ export default function App() {
   const [selectedRarity, setSelectedRarity] = useState<GlobeRarity | 'All'>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedGlobe, setSelectedGlobe] = useState<GlobeItem | null>(null);
-  const [sidebarOpen, setSidebarOpen] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth > 840 : true
-  );
+  const [sidebarOpen, setSidebarOpen] = useState(() => !isMobileViewport());
 
   const commandCounter = useRef(0);
   const [viewCommand, setViewCommand] = useState<ViewCommand | null>(null);

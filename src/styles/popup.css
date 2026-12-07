@@ -1,0 +1,300 @@
+/* ========================
+   Leaflet Popup Styling
+   ======================== */
+.globe-popup .leaflet-popup-content-wrapper {
+  border-radius: 13px;
+  padding: 0;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  overflow: hidden;
+}
+
+.globe-popup .leaflet-popup-content {
+  width: 240px !important;
+  margin: 0;
+  font-family: var(--font-sans);
+}
+
+.globe-popup .leaflet-popup-tip {
+  box-shadow: none;
+}
+
+.popup-card {
+  width: 100%;
+  padding: 0;
+}
+
+.popup-photo-slot {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+.popup-photo-btn {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: zoom-in;
+  position: relative;
+  overflow: hidden;
+}
+
+.popup-photo-btn:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: -2px;
+}
+
+.popup-photo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.popup-photo-img.is-loaded {
+  opacity: 1;
+}
+
+.popup-photo-btn:hover .popup-photo-img,
+.popup-photo-btn:focus-visible .popup-photo-img {
+  transform: scale(1.03);
+}
+
+.popup-photo-zoom-hint {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.64);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.92);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+  pointer-events: none;
+  backdrop-filter: blur(4px);
+}
+
+.popup-photo-btn:hover .popup-photo-zoom-hint,
+.popup-photo-btn:focus-visible .popup-photo-zoom-hint {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* ========================
+   Full-Size Photo Lightbox
+   ======================== */
+.photo-lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(15, 23, 42, 0.86);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  animation: lightbox-fade-in 0.16s ease-out;
+}
+
+.photo-lightbox-close {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(15, 23, 42, 0.65);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.14s ease, transform 0.14s ease;
+  z-index: 2001;
+}
+
+.photo-lightbox-close:hover {
+  background: rgba(15, 23, 42, 0.9);
+  transform: scale(1.06);
+}
+
+.photo-lightbox-close:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.photo-lightbox-content {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: min(92vw, 960px);
+  max-height: 92vh;
+  max-height: 92dvh;
+  animation: lightbox-scale-in 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.photo-lightbox-img {
+  display: block;
+  max-width: min(92vw, 960px);
+  max-height: calc(92vh - 68px);
+  max-height: calc(92dvh - 68px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 12px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48);
+  background: rgba(15, 23, 42, 0.4);
+}
+
+.photo-lightbox-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  color: #f8fafc;
+}
+
+.photo-lightbox-title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.photo-lightbox-subtitle {
+  font-size: 0.8rem;
+  color: rgba(248, 250, 252, 0.74);
+}
+
+@keyframes lightbox-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes lightbox-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.popup-photo-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  opacity: 0.78;
+}
+
+.placeholder-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.popup-body {
+  padding: 12px 14px 12px;
+}
+
+.globe-popup .leaflet-popup-close-button {
+  background: rgba(255, 255, 255, 0.85) !important;
+  border-radius: 999px;
+  width: 24px !important;
+  height: 24px !important;
+  line-height: 24px !important;
+  top: 7px !important;
+  right: 7px !important;
+  color: #334155 !important;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.14);
+}
+
+.popup-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 7px;
+}
+
+.popup-pill {
+  font-size: 0.67rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.popup-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.globe-popup .popup-subtitle {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  color: var(--ink-secondary);
+}
+
+.popup-fields {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.popup-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+.popup-field-label {
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.popup-field-value {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.popup-field-coords {
+  font-variant-numeric: tabular-nums;
+}

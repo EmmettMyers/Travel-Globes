@@ -1,5 +1,6 @@
 import L from 'leaflet';
 import { GlobeItem } from '../data/globes';
+import { isMobileViewport } from './viewport';
 
 export const CLUSTER_RADIUS_PX = 34;
 
@@ -121,8 +122,7 @@ export function shouldSpiderfyCluster(
   const bounds = L.latLngBounds(
     cluster.items.map((item) => [item.lat, item.lng] as [number, number])
   );
-  const isMobile = typeof window !== 'undefined' && window.innerWidth <= 840;
-  const totalPadding = isMobile ? L.point(112, 196) : L.point(220, 240);
+  const totalPadding = isMobileViewport() ? L.point(112, 196) : L.point(220, 240);
   const targetZoom = map.getBoundsZoom(bounds, false, totalPadding);
   if (targetZoom <= currentZoom + 0.5) return true;
 

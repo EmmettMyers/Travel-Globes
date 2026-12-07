@@ -1,0 +1,136 @@
+/* ========================
+   Sidebar Toggle & Mobile Drawer
+   ======================== */
+.sidebar-open-fab {
+  display: inline-flex;
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 460;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  transition: background 0.14s ease, transform 0.14s ease;
+}
+
+.sidebar-open-fab:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+
+.mobile-backdrop {
+  display: none;
+}
+
+@media (max-width: 840px) {
+  .mobile-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.4);
+    z-index: 490;
+    backdrop-filter: blur(2px);
+  }
+
+  .sidebar,
+  .sidebar.is-collapsed {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(350px, 88vw);
+    min-width: 0;
+    border-right: 1px solid var(--border);
+    box-shadow: 2px 0 18px rgba(15, 23, 42, 0.16);
+    opacity: 1;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .sidebar.is-collapsed {
+    transform: translateX(-105%);
+    pointer-events: none;
+  }
+
+  .sidebar.is-open {
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+
+  .map-legend {
+    left: 10px;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    min-width: 0;
+    max-width: calc(100vw - 72px);
+    padding: 8px 10px;
+  }
+
+  .leaflet-bottom {
+    bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .legend-header {
+    margin-bottom: 5px;
+  }
+
+  .legend-items {
+    gap: 4px;
+  }
+
+  .legend-row {
+    gap: 4px 10px;
+  }
+
+  .legend-item {
+    font-size: 0.7rem;
+  }
+
+  .legend-shapes {
+    margin-top: 6px;
+    padding-top: 5px;
+    gap: 4px;
+    font-size: 0.65rem;
+  }
+
+  .legend-shapes-row {
+    gap: 4px 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .sidebar-open-fab {
+    top: 10px;
+    left: 10px;
+    padding: 8px 10px;
+    font-size: 0.74rem;
+    gap: 5px;
+  }
+
+  .map-floating-controls {
+    top: 10px;
+    right: 10px;
+    gap: 5px;
+  }
+
+  .map-ctrl-btn {
+    padding: 5px 7px;
+    font-size: 0.72rem;
+    gap: 4px;
+  }
+
+  .style-dropdown-trigger {
+    height: 34px;
+    padding: 0 8px;
+    font-size: 0.72rem;
+    gap: 4px;
+  }
+}
