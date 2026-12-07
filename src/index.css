@@ -732,22 +732,51 @@ body,
   color: #f8fafc;
 }
 
+.map-legend.is-minimized {
+  min-width: 0;
+  padding: 7px 10px;
+}
+
 .legend-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  width: 100%;
   margin-bottom: 8px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.map-legend.is-minimized .legend-header {
+  margin-bottom: 0;
+  gap: 6px;
+}
+
+.legend-toggle-chevron {
+  opacity: 0.65;
+  flex-shrink: 0;
+  transition: transform 0.18s ease, opacity 0.15s ease;
+}
+
+.legend-header:hover .legend-toggle-chevron {
+  opacity: 1;
+}
+
+.map-legend.is-minimized .legend-toggle-chevron {
+  transform: rotate(180deg);
 }
 
 .legend-title {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 0.72rem;
+  font-size: 0.76rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .legend-items {
@@ -785,36 +814,39 @@ body,
   padding-top: 7px;
   border-top: 1px solid rgba(148, 163, 184, 0.25);
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
+  flex-direction: column;
+  gap: 5px;
   font-size: 0.69rem;
   opacity: 0.78;
+}
+
+.legend-shapes-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 10px;
 }
 
 .shape-hint {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
+}
+
+.legend-shape-icon {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  display: block;
 }
 
 .legend-num-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--ink);
-  color: #ffffff;
-  font-size: 0.58rem;
+  font-size: 0.78rem;
   font-weight: 800;
   line-height: 1;
-}
-
-.map-legend.is-dark .legend-num-badge {
-  background: #f8fafc;
-  color: #0f172a;
 }
 
 /* ========================
@@ -1333,8 +1365,12 @@ body,
   .legend-shapes {
     margin-top: 6px;
     padding-top: 5px;
-    gap: 6px 8px;
+    gap: 4px;
     font-size: 0.65rem;
+  }
+
+  .legend-shapes-row {
+    gap: 4px 8px;
   }
 }
 

@@ -101,6 +101,65 @@ function getInnerGlyph(category: GlobeItem['category']): string {
   }
 }
 
+function LegendCategoryGlyph({ category }: { category: GlobeItem['category'] }) {
+  return (
+    <svg
+      className="legend-shape-icon"
+      viewBox="9.5 6.5 13 13"
+      fill="none"
+      aria-hidden="true"
+    >
+      {category === 'Landmark' && (
+        <path
+          d="M16 7.5L17.6 11.4L21.5 13L17.6 14.6L16 18.5L14.4 14.6L10.5 13L14.4 11.4Z"
+          fill="currentColor"
+        />
+      )}
+      {category === 'State' && (
+        <path
+          d="M16 8.2L20.8 13L16 17.8L11.2 13Z"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+      )}
+      {category === 'Country' && (
+        <>
+          <circle
+            cx="16"
+            cy="13"
+            r="4.3"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+          />
+          <ellipse
+            cx="16"
+            cy="13"
+            rx="2.1"
+            ry="4.3"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.3"
+          />
+          <line
+            x1="11.8"
+            y1="13"
+            x2="20.2"
+            y2="13"
+            stroke="currentColor"
+            strokeWidth="1.3"
+          />
+        </>
+      )}
+      {category === 'City' && (
+        <circle cx="16" cy="13" r="3.4" fill="currentColor" />
+      )}
+    </svg>
+  );
+}
+
 function createSnowGlobeIcon(
   globe: GlobeItem,
   color: string,
@@ -383,6 +442,7 @@ export function GlobeMap({
 }: GlobeMapProps) {
   const [mapTheme, setMapTheme] = useState<MapTheme>('atlas');
   const [styleMenuOpen, setStyleMenuOpen] = useState(false);
+  const [legendMinimized, setLegendMinimized] = useState(false);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [loadedImages, setLoadedImages] = useState<Record<string, boolean>>({});
   const [mapInstance, setMapInstance] = useState<L.Map | null>(null);
@@ -922,53 +982,80 @@ export function GlobeMap({
       </div>
 
       {/* Bottom-left floating legend */}
-      <div className={`map-legend ${tile.isDark ? 'is-dark' : ''}`}>
-        <div className="legend-header">
+      <div
+        className={`map-legend ${tile.isDark ? 'is-dark' : ''} ${
+          legendMinimized ? 'is-minimized' : ''
+        }`}
+      >
+        <button
+          type="button"
+          className="legend-header"
+          onClick={() => setLegendMinimized((prev) => !prev)}
+          aria-expanded={!legendMinimized}
+          aria-controls="map-legend-body"
+          title={legendMinimized ? 'Expand legend' : 'Minimize legend'}
+        >
           <span className="legend-title">
             <MapIcon size={13} />
             Legend
           </span>
-        </div>
+          <ChevronDown size={14} className="legend-toggle-chevron" />
+        </button>
 
-        <div className="legend-items">
-          <div className="legend-row">
-            {REGIONS.filter((region) => region !== 'International').map((region) => (
-              <div key={region} className="legend-item">
-                <span
-                  className="legend-dot"
-                  style={{ backgroundColor: REGION_META[region].color }}
-                />
-                <span>{region}</span>
+        {!legendMinimized && (
+          <div id="map-legend-body">
+            <div className="legend-items">
+              <div className="legend-row">
+                {REGIONS.filter((region) => region !== 'International').map((region) => (
+                  <div key={region} className="legend-item">
+                    <span
+                      className="legend-dot"
+                      style={{ backgroundColor: REGION_META[region].color }}
+                    />
+                    <span>{region}</span>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-          <div className="legend-row">
-            <div className="legend-item">
-              <span
-                className="legend-dot"
-                style={{ backgroundColor: REGION_META.International.color }}
-              />
-              <span>International</span>
+              <div className="legend-row">
+                <div className="legend-item">
+                  <span
+                    className="legend-dot"
+                    style={{ backgroundColor: REGION_META.International.color }}
+                  />
+                  <span>International</span>
+                </div>
+                <div className="legend-item">
+                  <span
+                    className="legend-dot is-multi"
+                    style={{ backgroundColor: MULTI_REGION_COLOR }}
+                  />
+                  <span>Multi-Region</span>
+                </div>
+              </div>
             </div>
-            <div className="legend-item">
-              <span
-                className="legend-dot is-multi"
-                style={{ backgroundColor: MULTI_REGION_COLOR }}
-              />
-              <span>Multi-Region</span>
-            </div>
-          </div>
-        </div>
 
-        <div className="legend-shapes">
-          <span className="shape-hint">● City</span>
-          <span className="shape-hint">◇ State</span>
-          <span className="shape-hint">⊕ Country</span>
-          <span className="shape-hint">✦ Landmark</span>
-          <span className="shape-hint">
-            <span className="legend-num-badge">#</span> Multiple
-          </span>
-        </div>
+            <div className="legend-shapes">
+              <div className="legend-shapes-row">
+                {(['City', 'State', 'Country'] as const).map((category) => (
+                  <span key={category} className="shape-hint">
+                    <LegendCategoryGlyph category={category} />
+                    <span>{category}</span>
+                  </span>
+                ))}
+              </div>
+              <div className="legend-shapes-row">
+                <span className="shape-hint">
+                  <LegendCategoryGlyph category="Landmark" />
+                  <span>Landmark</span>
+                </span>
+                <span className="shape-hint">
+                  <span className="legend-num-badge">#</span>
+                  <span>Multiple</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {lightboxGlobe?.image &&
