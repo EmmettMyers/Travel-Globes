@@ -1,4 +1,4 @@
-export type Region = 'Central' | 'South' | 'West' | 'East' | 'International';
+export type Region = 'West' | 'Central' | 'South' | 'East' | 'International';
 export type Category = 'City' | 'State' | 'Country' | 'Landmark';
 export type GlobeSize = 'Small' | 'Medium' | 'Large';
 export type GlobeRarity = 'Common' | 'Uncommon' | 'Rare' | 'Legendary';
@@ -23,7 +23,7 @@ export const RULES: string[] = [
   'Has to be a place I’ve been to OR a place my family has been to AND they bought the globe there',
 ];
 
-export const REGIONS: Region[] = ['Central', 'South', 'West', 'East', 'International'];
+export const REGIONS: Region[] = ['West', 'Central', 'South', 'East', 'International'];
 export const CATEGORIES: Category[] = ['City', 'State', 'Country', 'Landmark'];
 export const SIZES: GlobeSize[] = ['Small', 'Medium', 'Large'];
 export const RARITIES: GlobeRarity[] = ['Common', 'Uncommon', 'Rare', 'Legendary'];
@@ -32,6 +32,12 @@ export const REGION_META: Record<
   Region,
   { color: string; bg: string; border: string; label: string }
 > = {
+  West: {
+    color: '#0d9488',
+    bg: '#f0fdfa',
+    border: '#99f6e4',
+    label: 'West',
+  },
   Central: {
     color: '#2563eb',
     bg: '#eff6ff',
@@ -43,12 +49,6 @@ export const REGION_META: Record<
     bg: '#fffbeb',
     border: '#fde68a',
     label: 'South',
-  },
-  West: {
-    color: '#0d9488',
-    bg: '#f0fdfa',
-    border: '#99f6e4',
-    label: 'West',
   },
   East: {
     color: '#e11d48',

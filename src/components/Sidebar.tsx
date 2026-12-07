@@ -108,7 +108,9 @@ export function Sidebar({
   const groupedGlobes = useMemo(() => {
     const groups: { region: Region; items: GlobeItem[] }[] = [];
     for (const region of REGIONS) {
-      const items = filteredGlobes.filter((g) => g.region === region);
+      const items = filteredGlobes
+        .filter((g) => g.region === region)
+        .sort((a, b) => RARITIES.indexOf(b.rarity) - RARITIES.indexOf(a.rarity));
       if (items.length > 0) {
         groups.push({ region, items });
       }
