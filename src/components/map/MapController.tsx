@@ -61,33 +61,50 @@ export function MapController({
   });
 
   // Keep Leaflet viewport centered in sync with every frame of container resize
-  // (e.g. sidebar toggle) so the map glides smoothly with the animation.
+  // (e.g. sidebar toggle), and defer the initial US fit until the container has
+  // real dimensions larger than the fitBounds padding (otherwise Leaflet's
+  // getBoundsZoom produces NaN -> Infinity -> maxZoom on mobile cold loads).
   useEffect(() => {
     const container = map.getContainer();
+
+    const fitInitialUsView = () => {
+      if (hasInitialized.current) return;
+      const isMobile = isMobileViewport();
+      const paddingTopLeft: L.PointTuple = isMobile ? [14, 64] : [36, 36];
+      const paddingBottomRight: L.PointTuple = isMobile ? [14, 24] : [36, 36];
+      const size = map.getSize();
+      if (
+        size.x <= paddingTopLeft[0] + paddingBottomRight[0] ||
+        size.y <= paddingTopLeft[1] + paddingBottomRight[1]
+      ) {
+        return;
+      }
+
+      hasInitialized.current = true;
+      map.fitBounds(CONTINENTAL_US_BOUNDS, {
+        paddingTopLeft,
+        paddingBottomRight,
+        animate: false,
+      });
+      onZoomChange(map.getZoom());
+    };
+
+    map.invalidateSize({ pan: false, animate: false });
+    fitInitialUsView();
+
     const observer = new ResizeObserver(() => {
       map.invalidateSize({ pan: true, animate: false, debounceMoveend: true });
+      fitInitialUsView();
     });
     observer.observe(container);
     return () => {
       observer.disconnect();
     };
-  }, [map]);
-
-  // Fit the continental US on initial load (matching the US view button)
-  useEffect(() => {
-    if (hasInitialized.current) return;
-    hasInitialized.current = true;
-    const isMobile = isMobileViewport();
-    map.fitBounds(CONTINENTAL_US_BOUNDS, {
-      paddingTopLeft: isMobile ? [14, 64] : [36, 36],
-      paddingBottomRight: isMobile ? [14, 24] : [36, 36],
-      animate: false,
-    });
-    onZoomChange(map.getZoom());
   }, [map, onZoomChange]);
 
   useEffect(() => {
     if (!viewCommand) return;
+    hasInitialized.current = true;
 
     if (viewCommand.type === 'us') {
       onCollapseSpiderfy();
