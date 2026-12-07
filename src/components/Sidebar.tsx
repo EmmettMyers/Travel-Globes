@@ -235,10 +235,6 @@ export function Sidebar({
                   color: REGION_META[selectedRegion].color,
                 }}
               >
-                <span
-                  className="pill-dot"
-                  style={{ backgroundColor: REGION_META[selectedRegion].color }}
-                />
                 {selectedRegion}
                 <X size={12} />
               </button>
@@ -249,7 +245,8 @@ export function Sidebar({
                 className="active-filter-chip"
                 onClick={() => onSelectCategory('All')}
                 style={{
-                  borderColor: CATEGORY_META[selectedCategory].color,
+                  backgroundColor: CATEGORY_META[selectedCategory].bg,
+                  borderColor: CATEGORY_META[selectedCategory].border,
                   color: CATEGORY_META[selectedCategory].color,
                 }}
               >
@@ -284,20 +281,6 @@ export function Sidebar({
             <div className="filter-section">
               <div className="filter-label-row">
                 <span className="filter-label">Region</span>
-                {hasActiveFilters && (
-                  <button
-                    type="button"
-                    className="reset-link"
-                    onClick={() => {
-                      onSelectRegion('All');
-                      onSelectCategory('All');
-                      onSelectSize('All');
-                      onSearchChange('');
-                    }}
-                  >
-                    Reset filters
-                  </button>
-                )}
               </div>
               <div className="pill-row">
                 <button
@@ -326,10 +309,6 @@ export function Sidebar({
                       }
                       onClick={() => onSelectRegion(region)}
                     >
-                      <span
-                        className="pill-dot"
-                        style={{ backgroundColor: isActive ? '#ffffff' : meta.color }}
-                      />
                       {region}
                       <span className="pill-count">{regionCounts[region]}</span>
                     </button>
@@ -384,9 +363,6 @@ export function Sidebar({
             <div className="filter-section">
               <div className="filter-label-row">
                 <span className="filter-label">Size</span>
-                <span className="results-counter">
-                  Showing {filteredGlobes.length} of {GLOBES.length}
-                </span>
               </div>
               <div className="pill-row">
                 <button
@@ -422,6 +398,26 @@ export function Sidebar({
                   );
                 })}
               </div>
+            </div>
+
+            <div className="filter-panel-footer">
+              <span className="results-counter">
+                Showing {filteredGlobes.length} of {GLOBES.length}
+              </span>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  className="reset-link"
+                  onClick={() => {
+                    onSelectRegion('All');
+                    onSelectCategory('All');
+                    onSelectSize('All');
+                    onSearchChange('');
+                  }}
+                >
+                  Reset filters
+                </button>
+              )}
             </div>
           </div>
         )}
