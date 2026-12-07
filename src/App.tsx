@@ -76,6 +76,7 @@ export default function App() {
 
   const handleTriggerView = useCallback(
     (type: 'us' | 'world') => {
+      setSelectedGlobe(null);
       issueViewCommand({ type });
     },
     [issueViewCommand]

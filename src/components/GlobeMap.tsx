@@ -119,19 +119,27 @@ export function GlobeMap({
   // Open pending popup once the target marker and its Popup have finished mounting
   useEffect(() => {
     if (!pendingPopupId) return;
+    if (selectedGlobe?.id !== pendingPopupId) {
+      setPendingPopupId(null);
+      return;
+    }
     const marker = markerRefs.current.get(pendingPopupId);
     if (!marker) return;
 
     const timer = window.setTimeout(() => {
       const currentMarker = markerRefs.current.get(pendingPopupId);
-      if (currentMarker && currentMarker.getPopup()) {
+      if (
+        selectedGlobeRef.current?.id === pendingPopupId &&
+        currentMarker &&
+        currentMarker.getPopup()
+      ) {
         currentMarker.openPopup();
       }
       setPendingPopupId(null);
     }, 50);
 
     return () => window.clearTimeout(timer);
-  }, [pendingPopupId, clusters, spiderfiedCluster]);
+  }, [pendingPopupId, selectedGlobe, clusters, spiderfiedCluster]);
 
   const spiderfiedIds = useMemo(() => {
     const ids = new Set<string>();

@@ -107,6 +107,7 @@ export function MapController({
     hasInitialized.current = true;
 
     if (viewCommand.type === 'us') {
+      map.closePopup();
       onCollapseSpiderfy();
       const isMobile = isMobileViewport();
       map.flyToBounds(CONTINENTAL_US_BOUNDS, {
@@ -115,6 +116,7 @@ export function MapController({
         duration: 1.1,
       });
     } else if (viewCommand.type === 'world') {
+      map.closePopup();
       onCollapseSpiderfy();
       map.flyTo([32, -30], 2, { duration: 1.2 });
     } else if (viewCommand.type === 'fit' && viewCommand.items && viewCommand.items.length > 0) {
