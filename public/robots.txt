@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://emmetts-travel-globes.web.app/sitemap.xml
