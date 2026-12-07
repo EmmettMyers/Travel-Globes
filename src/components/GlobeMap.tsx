@@ -1,4 +1,5 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import L from 'leaflet';
 import {
   CircleMarker,
@@ -12,7 +13,17 @@ import {
   useMap,
   useMapEvents,
 } from 'react-leaflet';
-import { Camera, Check, ChevronDown, Compass, Globe2, Layers, Map as MapIcon } from 'lucide-react';
+import {
+  Camera,
+  Check,
+  ChevronDown,
+  Compass,
+  Globe2,
+  Layers,
+  Map as MapIcon,
+  Maximize2,
+  X,
+} from 'lucide-react';
 import {
   CATEGORY_META,
   GlobeItem,
@@ -375,6 +386,7 @@ export function GlobeMap({
   const [currentZoom, setCurrentZoom] = useState<number>(4);
   const [expandedClusterKey, setExpandedClusterKey] = useState<string | null>(null);
   const [pendingPopupId, setPendingPopupId] = useState<string | null>(null);
+  const [lightboxGlobe, setLightboxGlobe] = useState<GlobeItem | null>(null);
 
   const styleDropdownRef = useRef<HTMLDivElement>(null);
   const markerRefs = useRef<Map<string, L.Marker>>(new Map());
@@ -407,6 +419,19 @@ export function GlobeMap({
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [styleMenuOpen]);
+
+  useEffect(() => {
+    if (!lightboxGlobe) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setLightboxGlobe(null);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [lightboxGlobe]);
 
   const handleMapReady = useCallback((map: L.Map) => {
     setMapInstance(map);
@@ -609,18 +634,31 @@ export function GlobeMap({
               }}
             >
               {globe.image && !failedImages[globe.id] ? (
-                <img
-                  src={globe.image}
-                  alt={`${globe.name} travel globe`}
-                  className="popup-photo-img"
-                  loading="lazy"
-                  decoding="async"
-                  onError={() =>
-                    setFailedImages((prev) =>
-                      prev[globe.id] ? prev : { ...prev, [globe.id]: true }
-                    )
-                  }
-                />
+                <button
+                  type="button"
+                  className="popup-photo-btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setLightboxGlobe(globe);
+                  }}
+                  aria-label={`View full-size photo of ${globe.name}`}
+                >
+                  <img
+                    src={globe.image}
+                    alt={`${globe.name} travel globe`}
+                    className="popup-photo-img"
+                    loading="lazy"
+                    decoding="async"
+                    onError={() =>
+                      setFailedImages((prev) =>
+                        prev[globe.id] ? prev : { ...prev, [globe.id]: true }
+                      )
+                    }
+                  />
+                  <span className="popup-photo-zoom-hint" aria-hidden="true">
+                    <Maximize2 size={13} />
+                  </span>
+                </button>
               ) : (
                 <div className="popup-photo-placeholder" style={{ color: regionMeta.color }}>
                   <Camera size={22} strokeWidth={1.75} />
@@ -884,6 +922,41 @@ export function GlobeMap({
           </span>
         </div>
       </div>
+
+      {lightboxGlobe?.image &&
+        createPortal(
+          <div
+            className="photo-lightbox-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${lightboxGlobe.name} full-size photo`}
+            onClick={() => setLightboxGlobe(null)}
+          >
+            <button
+              type="button"
+              className="photo-lightbox-close"
+              onClick={() => setLightboxGlobe(null)}
+              aria-label="Close full-size photo"
+            >
+              <X size={20} />
+            </button>
+            <figure
+              className="photo-lightbox-content"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <img
+                src={lightboxGlobe.image}
+                alt={`${lightboxGlobe.name} travel globe`}
+                className="photo-lightbox-img"
+              />
+              <figcaption className="photo-lightbox-caption">
+                <span className="photo-lightbox-title">{lightboxGlobe.name}</span>
+                <span className="photo-lightbox-subtitle">{lightboxGlobe.subtitle}</span>
+              </figcaption>
+            </figure>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
