@@ -301,8 +301,7 @@ export function GlobeMap({
         maxZoom={18}
         zoomSnap={0.25}
         zoomDelta={1}
-        wheelPxPerZoomLevel={14}
-        wheelDebounceTime={15}
+        scrollWheelZoom={false}
         zoomControl={false}
         worldCopyJump={true}
         className="leaflet-canvas"

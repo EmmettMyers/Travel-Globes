@@ -9,6 +9,7 @@ import {
 } from '../../utils/mapClustering';
 import { isMobileViewport } from '../../utils/viewport';
 import { CONTINENTAL_US_BOUNDS, getCenteredLatLng } from './mapConfig';
+import { useSmoothWheelZoom } from './useSmoothWheelZoom';
 
 export interface ViewCommand {
   id: number;
@@ -38,6 +39,8 @@ export function MapController({
 }: MapControllerProps) {
   const map = useMap();
   const hasInitialized = useRef(false);
+
+  useSmoothWheelZoom(map);
 
   useEffect(() => {
     mapRef.current = map;
