@@ -20,6 +20,7 @@ export function MapControls({
           type="button"
           className="map-ctrl-btn"
           onClick={() => onTriggerView('us')}
+          aria-label="Center on United States"
           title="Center on United States"
         >
           <UsSilhouetteIcon />
@@ -30,6 +31,7 @@ export function MapControls({
           type="button"
           className="map-ctrl-btn"
           onClick={() => onTriggerView('world')}
+          aria-label="Show World View"
           title="Show World View (includes London, Germany, Hong Kong & Maui)"
         >
           <Globe2 size={14} />

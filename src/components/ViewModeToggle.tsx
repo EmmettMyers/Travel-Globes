@@ -22,6 +22,7 @@ export function ViewModeToggle({
         className={`map-ctrl-btn ${viewMode === 'map' ? 'is-active' : ''}`}
         onClick={() => onChangeViewMode('map')}
         aria-pressed={viewMode === 'map'}
+        aria-label="Map view"
         title="Map view"
       >
         <MapIcon size={14} />
@@ -32,6 +33,7 @@ export function ViewModeToggle({
         className={`map-ctrl-btn ${viewMode === 'gallery' ? 'is-active' : ''}`}
         onClick={() => onChangeViewMode('gallery')}
         aria-pressed={viewMode === 'gallery'}
+        aria-label="Gallery view"
         title="Gallery view"
       >
         <LayoutGrid size={14} />

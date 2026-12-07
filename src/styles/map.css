@@ -71,6 +71,7 @@
 .control-group {
   display: inline-flex;
   align-items: center;
+  height: 38px;
   background: var(--wood-grain-oak);
   backdrop-filter: blur(10px);
   border: 1.5px solid var(--wood-trim);
@@ -91,6 +92,8 @@
 .map-ctrl-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  height: 100%;
   gap: 5px;
   border: none;
   background: transparent;
@@ -98,7 +101,7 @@
   font-family: inherit;
   font-size: 0.75rem;
   font-weight: 600;
-  padding: 6px 9px;
+  padding: 0 9px;
   border-radius: 7px;
   cursor: pointer;
   transition: background var(--hover-duration) var(--hover-ease),
@@ -131,8 +134,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   padding: 0;
   background: var(--wood-grain-oak);
   backdrop-filter: blur(10px);

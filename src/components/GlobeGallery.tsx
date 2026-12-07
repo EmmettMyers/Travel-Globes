@@ -153,7 +153,10 @@ export function GlobeGallery({
               title={`Sort: ${currentSortLabel}`}
             >
               <ArrowDownWideNarrow size={14} />
-              <span>Sort: {currentSortLabel}</span>
+              <span>
+                <span className="gallery-sort-prefix">Sort: </span>
+                {currentSortLabel}
+              </span>
             </button>
 
             {sortMenuOpen && (
