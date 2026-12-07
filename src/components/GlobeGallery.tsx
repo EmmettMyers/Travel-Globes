@@ -33,10 +33,14 @@ const SIZE_ORDER: Record<GlobeSize, number> = {
   Small: 1,
 };
 
+export interface GalleryScrollCommand {
+  globeId: string;
+  id: number;
+}
+
 interface GlobeGalleryProps {
   globes: GlobeItem[];
-  selectedGlobe: GlobeItem | null;
-  onSelectGlobe: (globe: GlobeItem | null) => void;
+  scrollCommand: GalleryScrollCommand | null;
   onLocateOnMap: (globe: GlobeItem) => void;
   viewMode: ViewMode;
   onChangeViewMode: (mode: ViewMode) => void;
@@ -44,8 +48,7 @@ interface GlobeGalleryProps {
 
 export function GlobeGallery({
   globes,
-  selectedGlobe,
-  onSelectGlobe,
+  scrollCommand,
   onLocateOnMap,
   viewMode,
   onChangeViewMode,
@@ -105,14 +108,14 @@ export function GlobeGallery({
     }
   }, [globes, sortBy]);
 
-  // Smoothly scroll to the selected globe card when chosen from the sidebar
+  // Smoothly scroll to the globe card when chosen from the sidebar
   useEffect(() => {
-    if (!selectedGlobe) return;
-    const card = cardRefs.current.get(selectedGlobe.id);
+    if (!scrollCommand) return;
+    const card = cardRefs.current.get(scrollCommand.globeId);
     if (card) {
       card.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
-  }, [selectedGlobe]);
+  }, [scrollCommand]);
 
   const lightboxIndex = useMemo(() => {
     if (!lightboxGlobeId) return -1;
@@ -208,7 +211,6 @@ export function GlobeGallery({
           <div className="gallery-grid">
             {sortedGlobes.map((globe) => {
               const rarityMeta = RARITY_META[globe.rarity];
-              const isSelected = selectedGlobe?.id === globe.id;
 
               const fallback = (
                 <div className="gallery-photo-placeholder">
@@ -227,16 +229,13 @@ export function GlobeGallery({
                       cardRefs.current.delete(globe.id);
                     }
                   }}
-                  className={`gallery-card ${isSelected ? 'is-selected' : ''}`}
+                  className="gallery-card"
                 >
                   <div className="gallery-card-photo-slot">
                     <button
                       type="button"
                       className="gallery-card-photo-btn"
-                      onClick={() => {
-                        onSelectGlobe(globe);
-                        setLightboxGlobeId(globe.id);
-                      }}
+                      onClick={() => setLightboxGlobeId(globe.id)}
                       aria-label={`View full-size photo of ${globe.name}`}
                     >
                       <GlobePhoto

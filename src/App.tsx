@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { PanelLeftOpen } from 'lucide-react';
 import { Category, GLOBES, GlobeItem, GlobeRarity, Region } from './data/globes';
-import { GlobeGallery } from './components/GlobeGallery';
+import { GalleryScrollCommand, GlobeGallery } from './components/GlobeGallery';
 import { GlobeMap, ViewCommand } from './components/GlobeMap';
 import { Sidebar } from './components/Sidebar';
 import { ViewMode } from './components/ViewModeToggle';
@@ -18,6 +18,8 @@ export default function App() {
 
   const commandCounter = useRef(0);
   const [viewCommand, setViewCommand] = useState<ViewCommand | null>(null);
+  const [galleryScrollCommand, setGalleryScrollCommand] =
+    useState<GalleryScrollCommand | null>(null);
 
   const issueViewCommand = useCallback(
     (command: Omit<ViewCommand, 'id'>) => {
@@ -71,6 +73,14 @@ export default function App() {
 
   const handleSelectGlobeFromSidebar = useCallback(
     (globe: GlobeItem) => {
+      if (viewMode === 'gallery') {
+        commandCounter.current += 1;
+        setGalleryScrollCommand({
+          globeId: globe.id,
+          id: commandCounter.current,
+        });
+        return;
+      }
       if (selectedGlobe?.id === globe.id) {
         setSelectedGlobe(null);
         return;
@@ -78,7 +88,7 @@ export default function App() {
       setSelectedGlobe(globe);
       issueViewCommand({ type: 'globe', globe });
     },
-    [selectedGlobe, issueViewCommand]
+    [viewMode, selectedGlobe, issueViewCommand]
   );
 
   const handleTriggerView = useCallback(
@@ -93,7 +103,9 @@ export default function App() {
     (mode: ViewMode) => {
       if (mode === viewMode) return;
       setViewMode(mode);
-      if (mode === 'map') {
+      if (mode === 'gallery') {
+        setGalleryScrollCommand(null);
+      } else {
         if (selectedGlobe) {
           issueViewCommand({ type: 'globe', globe: selectedGlobe });
         } else if (selectedRegion !== 'All') {
@@ -148,7 +160,7 @@ export default function App() {
         onSelectRarity={setSelectedRarity}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
-        selectedGlobe={selectedGlobe}
+        selectedGlobe={viewMode === 'map' ? selectedGlobe : null}
         onSelectGlobe={handleSelectGlobeFromSidebar}
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
@@ -168,8 +180,7 @@ export default function App() {
         ) : (
           <GlobeGallery
             globes={filteredGlobes}
-            selectedGlobe={selectedGlobe}
-            onSelectGlobe={setSelectedGlobe}
+            scrollCommand={galleryScrollCommand}
             onLocateOnMap={handleLocateOnMap}
             viewMode={viewMode}
             onChangeViewMode={handleChangeViewMode}
