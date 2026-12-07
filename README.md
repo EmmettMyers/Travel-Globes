@@ -1,30 +1,9 @@
 # Emmett’s Travel Globes
 
-Interactive map and catalog of my personal snow globe travel collection.
+[Live Demo](https://emmetts-travel-globes.web.app/)&nbsp;&nbsp;|&nbsp;&nbsp;<i>Created: Winter 2026</i>
 
-## Development
+<img src="public/travel-globes-screenshot.png" style="width: 700px" />
 
-```bash
-npm install
-npm run dev
-```
+Emmett’s Travel Globes is a web app that catalogs and maps my personal collection of souvenir snow globes from places I’ve traveled to.<br/>
 
-## Scripts
-
-- `npm run dev` — Start the Vite dev server
-- `npm run build` — Type-check (`tsc -b`) and build production assets into `dist/`
-- `npm run preview` — Preview the production build locally
-- `npm run lint` — Run ESLint across `src/` and `scripts/`
-- `npm run deploy` — Build and deploy to Firebase Hosting
-- `npm run upload-globes -- <source-folder>` — Convert local photos to WebP + thumbnails and upload to Firebase Storage
-
-## Adding a New Globe
-
-1. Add the globe entry to `RAW_GLOBES` in `src/data/globes.ts` with a unique `id`, `name`, `subtitle`, `region`, `category`, `size`, `rarity`, and coordinates (`lat`, `lng`).
-2. Put a photo named `<id>.heic` (or `.jpg`/`.png`/`.webp`) in a local folder and run:
-   ```bash
-   npm run upload-globes -- ~/path/to/photos --dry-run
-   npm run upload-globes -- ~/path/to/photos
-   ```
-   Requires macOS `sips`, `webp` (`brew install webp`), and an authenticated `firebase` CLI session (`firebase login`).
-3. Deploy with `npm run deploy`.
+Every globe is plotted on a Leaflet map with clustering, spiderfied marker expansion, and smooth fly-to animations when a globe is selected. Each globe is rated Common, Uncommon, Rare, or Legendary based on how hard it was to actually find that souvenir. The collection can be browsed by region, category (city, state, country, landmark), rarity, or search, all synced between the sidebar list and the map. Clicking any globe opens its details alongside a full-size photo of the actual souvenir.
