@@ -138,9 +138,9 @@ export function createClusterIcon(cluster: GlobeCluster): L.DivIcon {
   });
 }
 
-export function createSpiderHubIcon(color: string): L.DivIcon {
+export function createSpiderHubIcon(): L.DivIcon {
   const html = `
-    <div class="spider-hub-dot" style="--hub-color: ${color}" title="Collapse nearby globes">
+    <div class="spider-hub-dot" title="Collapse nearby globes">
       <span></span>
     </div>
   `;

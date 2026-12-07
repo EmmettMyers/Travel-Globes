@@ -365,7 +365,7 @@
   height: 18px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.96);
-  border: 2px solid var(--hub-color, #1e293b);
+  border: 2px solid #334155;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
   display: flex;
   align-items: center;
@@ -378,7 +378,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--hub-color, #1e293b);
+  background: #334155;
 }
 
 .spider-hub-dot:hover {

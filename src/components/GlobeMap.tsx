@@ -30,7 +30,6 @@ import {
   createSnowGlobeIcon,
   createSpiderHubIcon,
   getCenteredLatLng,
-  getClusterColor,
 } from './map/mapConfig';
 
 export type { MapTheme, ViewCommand };
@@ -310,7 +309,6 @@ export function GlobeMap({
           }
 
           if (spiderfiedCluster && spiderfiedCluster.cluster.key === cluster.key) {
-            const hubColor = getClusterColor(cluster);
             const lineColor = tile.isDark ? '#ffffff' : '#334155';
 
             return (
@@ -343,7 +341,7 @@ export function GlobeMap({
 
                 <Marker
                   position={cluster.center}
-                  icon={createSpiderHubIcon(hubColor)}
+                  icon={createSpiderHubIcon()}
                   zIndexOffset={450}
                   eventHandlers={{
                     click: (e) => {

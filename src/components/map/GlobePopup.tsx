@@ -28,10 +28,7 @@ export function GlobePopup({ globe, onOpenLightbox }: GlobePopupProps) {
     <div className="popup-card">
       <div
         className="popup-photo-slot"
-        style={{
-          backgroundColor: regionMeta.bg,
-          borderColor: regionMeta.border,
-        }}
+        style={{ backgroundColor: regionMeta.bg }}
       >
         {globe.image ? (
           <button
