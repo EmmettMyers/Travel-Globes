@@ -136,10 +136,12 @@ function createSnowGlobeIcon(
   });
 }
 
+const MULTI_REGION_COLOR = '#1e293b';
+
 function getClusterColor(cluster: GlobeCluster): string {
   const firstRegion = cluster.items[0]?.region;
   const isSingleRegion = cluster.items.every((g) => g.region === firstRegion);
-  return isSingleRegion && firstRegion ? REGION_META[firstRegion].color : '#1e293b';
+  return isSingleRegion && firstRegion ? REGION_META[firstRegion].color : MULTI_REGION_COLOR;
 }
 
 function createClusterIcon(cluster: GlobeCluster): L.DivIcon {
@@ -382,6 +384,7 @@ export function GlobeMap({
   const [mapTheme, setMapTheme] = useState<MapTheme>('atlas');
   const [styleMenuOpen, setStyleMenuOpen] = useState(false);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const [loadedImages, setLoadedImages] = useState<Record<string, boolean>>({});
   const [mapInstance, setMapInstance] = useState<L.Map | null>(null);
   const [currentZoom, setCurrentZoom] = useState<number>(4);
   const [expandedClusterKey, setExpandedClusterKey] = useState<string | null>(null);
@@ -637,27 +640,54 @@ export function GlobeMap({
                 <button
                   type="button"
                   className="popup-photo-btn"
+                  style={{ color: regionMeta.color }}
                   onClick={(e) => {
                     e.stopPropagation();
                     setLightboxGlobe(globe);
                   }}
                   aria-label={`View full-size photo of ${globe.name}`}
                 >
+                  {!loadedImages[globe.id] && (
+                    <span
+                      className="photo-spinner"
+                      role="status"
+                      aria-label="Loading photo"
+                    />
+                  )}
                   <img
+                    ref={(img) => {
+                      if (
+                        img &&
+                        img.complete &&
+                        img.naturalWidth > 0 &&
+                        !loadedImages[globe.id]
+                      ) {
+                        setLoadedImages((prev) =>
+                          prev[globe.id] ? prev : { ...prev, [globe.id]: true }
+                        );
+                      }
+                    }}
                     src={globe.image}
                     alt={`${globe.name} travel globe`}
-                    className="popup-photo-img"
+                    className={`popup-photo-img ${loadedImages[globe.id] ? 'is-loaded' : ''}`}
                     loading="lazy"
                     decoding="async"
+                    onLoad={() =>
+                      setLoadedImages((prev) =>
+                        prev[globe.id] ? prev : { ...prev, [globe.id]: true }
+                      )
+                    }
                     onError={() =>
                       setFailedImages((prev) =>
                         prev[globe.id] ? prev : { ...prev, [globe.id]: true }
                       )
                     }
                   />
-                  <span className="popup-photo-zoom-hint" aria-hidden="true">
-                    <Maximize2 size={13} />
-                  </span>
+                  {loadedImages[globe.id] && (
+                    <span className="popup-photo-zoom-hint" aria-hidden="true">
+                      <Maximize2 size={13} />
+                    </span>
+                  )}
                 </button>
               ) : (
                 <div className="popup-photo-placeholder" style={{ color: regionMeta.color }}>
@@ -901,15 +931,33 @@ export function GlobeMap({
         </div>
 
         <div className="legend-items">
-          {REGIONS.map((region) => (
-            <div key={region} className="legend-item">
+          <div className="legend-row">
+            {REGIONS.filter((region) => region !== 'International').map((region) => (
+              <div key={region} className="legend-item">
+                <span
+                  className="legend-dot"
+                  style={{ backgroundColor: REGION_META[region].color }}
+                />
+                <span>{region}</span>
+              </div>
+            ))}
+          </div>
+          <div className="legend-row">
+            <div className="legend-item">
               <span
                 className="legend-dot"
-                style={{ backgroundColor: REGION_META[region].color }}
+                style={{ backgroundColor: REGION_META.International.color }}
               />
-              <span>{region}</span>
+              <span>International</span>
             </div>
-          ))}
+            <div className="legend-item">
+              <span
+                className="legend-dot is-multi"
+                style={{ backgroundColor: MULTI_REGION_COLOR }}
+              />
+              <span>Multi-Region</span>
+            </div>
+          </div>
         </div>
 
         <div className="legend-shapes">

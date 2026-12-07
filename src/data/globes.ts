@@ -10,6 +10,7 @@ export interface GlobeItem {
   lat: number;
   lng: number;
   image?: string;
+  thumbnail?: string;
 }
 
 export const RULES: string[] = [
@@ -95,6 +96,10 @@ export const STORAGE_BUCKET = 'emmetts-travel-globes.firebasestorage.app';
 
 export function getGlobeImageUrl(id: string): string {
   return `https://firebasestorage.googleapis.com/v0/b/${STORAGE_BUCKET}/o/${encodeURIComponent(`globes/${id}.webp`)}?alt=media`;
+}
+
+export function getGlobeThumbUrl(id: string): string {
+  return `https://firebasestorage.googleapis.com/v0/b/${STORAGE_BUCKET}/o/${encodeURIComponent(`globes/thumbs/${id}.webp`)}?alt=media`;
 }
 
 const RAW_GLOBES: GlobeItem[] = [
@@ -230,4 +235,5 @@ const RAW_GLOBES: GlobeItem[] = [
 export const GLOBES: GlobeItem[] = RAW_GLOBES.map((globe) => ({
   ...globe,
   image: globe.image ?? getGlobeImageUrl(globe.id),
+  thumbnail: globe.thumbnail ?? getGlobeThumbUrl(globe.id),
 }));

@@ -1,17 +1,22 @@
 #!/usr/bin/env node
 /**
- * Converts local globe photos (HEIC/JPG/PNG/WebP) to resized WebP images
+ * Converts local globe photos (HEIC/JPG/PNG/WebP) to resized WebP images + thumbnails
  * matching globe IDs in `src/data/globes.ts`, and uploads them to Firebase Storage.
  *
  * Usage:
  *   node scripts/upload-globes.mjs "<source-folder>" [--clean-heic] [--dry-run]
+ *   node scripts/upload-globes.mjs --backfill-thumbs [--force-thumbs] [--dry-run]
  *
  * Options:
- *   --bucket <name>    Storage bucket (default: emmetts-travel-globes.firebasestorage.app)
- *   --max-size <px>    Max width/height in pixels (default: 1000)
- *   --quality <0-100>  WebP quality (default: 82)
- *   --clean-heic       Delete any .HEIC/.heic files in globes/ after uploading
- *   --dry-run          Preview mapping without converting or uploading
+ *   --bucket <name>        Storage bucket (default: emmetts-travel-globes.firebasestorage.app)
+ *   --max-size <px>        Max width/height for full image in pixels (default: 1000)
+ *   --quality <0-100>      Full image WebP quality (default: 82)
+ *   --thumb-size <px>      Max width/height for thumbnail in pixels (default: 128)
+ *   --thumb-quality <0-100> Thumbnail WebP quality (default: 78)
+ *   --backfill-thumbs      Generate & upload thumbnails for existing globes/*.webp in Firebase Storage
+ *   --force-thumbs         With --backfill-thumbs, regenerate thumbnails even if they already exist
+ *   --clean-heic           Delete any .HEIC/.heic files in globes/ after uploading
+ *   --dry-run              Preview mapping without converting or uploading
  */
 
 import { execFileSync, execFile } from 'node:child_process';
@@ -29,6 +34,7 @@ const GLOBES_DATA_PATH = path.join(REPO_ROOT, 'src', 'data', 'globes.ts');
 
 const DEFAULT_BUCKET = 'emmetts-travel-globes.firebasestorage.app';
 const SUPPORTED_EXTS = new Set(['.heic', '.heif', '.jpg', '.jpeg', '.png', '.webp']);
+const CACHE_CONTROL = 'public, max-age=2592000';
 
 // Common filename aliases / typos mapped to canonical IDs in src/data/globes.ts
 const FILENAME_ALIASES = {
@@ -44,6 +50,10 @@ function parseArgs(argv) {
     bucket: DEFAULT_BUCKET,
     maxSize: 1000,
     quality: 82,
+    thumbSize: 128,
+    thumbQuality: 78,
+    backfillThumbs: false,
+    forceThumbs: false,
     cleanHeic: false,
     dryRun: false,
   };
@@ -56,13 +66,25 @@ function parseArgs(argv) {
       opts.maxSize = Number(argv[++i]);
     } else if (arg === '--quality') {
       opts.quality = Number(argv[++i]);
+    } else if (arg === '--thumb-size') {
+      opts.thumbSize = Number(argv[++i]);
+    } else if (arg === '--thumb-quality') {
+      opts.thumbQuality = Number(argv[++i]);
+    } else if (arg === '--backfill-thumbs') {
+      opts.backfillThumbs = true;
+    } else if (arg === '--force-thumbs') {
+      opts.forceThumbs = true;
     } else if (arg === '--clean-heic') {
       opts.cleanHeic = true;
     } else if (arg === '--dry-run') {
       opts.dryRun = true;
     } else if (arg === '--help' || arg === '-h') {
       console.log(
-        'Usage: node scripts/upload-globes.mjs <source-folder> [--bucket <name>] [--max-size 1000] [--quality 82] [--clean-heic] [--dry-run]'
+        [
+          'Usage:',
+          '  node scripts/upload-globes.mjs <source-folder> [--bucket <name>] [--max-size 1000] [--quality 82] [--thumb-size 128] [--thumb-quality 78] [--clean-heic] [--dry-run]',
+          '  node scripts/upload-globes.mjs --backfill-thumbs [--force-thumbs] [--thumb-size 128] [--thumb-quality 78] [--dry-run]',
+        ].join('\n')
       );
       process.exit(0);
     } else if (!arg.startsWith('--') && !opts.sourceDir) {
@@ -72,11 +94,15 @@ function parseArgs(argv) {
     }
   }
 
-  if (!opts.sourceDir) {
-    throw new Error('Missing <source-folder>. Example: node scripts/upload-globes.mjs ~/Downloads/"Travel Globes"');
+  if (!opts.sourceDir && !opts.backfillThumbs) {
+    throw new Error(
+      'Missing <source-folder> (or pass --backfill-thumbs). Example: node scripts/upload-globes.mjs ~/Downloads/"Travel Globes"'
+    );
   }
 
-  opts.sourceDir = opts.sourceDir.replace(/^~(?=$|\/)/, os.homedir());
+  if (opts.sourceDir) {
+    opts.sourceDir = opts.sourceDir.replace(/^~(?=$|\/)/, os.homedir());
+  }
   return opts;
 }
 
@@ -109,12 +135,12 @@ function resolveGlobeId(filename, idSet, unprefixedMap) {
   return null;
 }
 
-function checkTools() {
-  for (const bin of ['sips', 'cwebp']) {
+function checkTools(requiredBins) {
+  for (const bin of requiredBins) {
     try {
       execFileSync('which', [bin], { stdio: 'ignore' });
     } catch {
-      const hint = bin === 'cwebp' ? ' (install with: brew install webp)' : '';
+      const hint = bin === 'cwebp' || bin === 'dwebp' ? ' (install with: brew install webp)' : '';
       throw new Error(`Required tool "${bin}" not found in PATH${hint}`);
     }
   }
@@ -144,11 +170,43 @@ function getFirebaseAccessToken() {
   return token;
 }
 
-async function convertToWebp(inputPath, outputWebpPath, tmpPngPath, maxSize, quality) {
+async function convertToFullAndThumb({
+  inputPath,
+  outFullWebp,
+  outThumbWebp,
+  tmpFullPng,
+  tmpThumbPng,
+  maxSize,
+  quality,
+  thumbSize,
+  thumbQuality,
+}) {
   // Use macOS sips to handle HEIC + resizing, then cwebp for WebP encoding
-  await execFileAsync('sips', ['-Z', String(maxSize), '-s', 'format', 'png', inputPath, '--out', tmpPngPath]);
-  await execFileAsync('cwebp', ['-quiet', '-q', String(quality), tmpPngPath, '-o', outputWebpPath]);
-  fs.rmSync(tmpPngPath, { force: true });
+  await execFileAsync('sips', ['-Z', String(maxSize), '-s', 'format', 'png', inputPath, '--out', tmpFullPng]);
+  await execFileAsync('cwebp', ['-quiet', '-q', String(quality), tmpFullPng, '-o', outFullWebp]);
+
+  // Downscale the already-decoded PNG for the thumbnail
+  await execFileAsync('sips', ['-Z', String(thumbSize), tmpFullPng, '--out', tmpThumbPng]);
+  await execFileAsync('cwebp', ['-quiet', '-q', String(thumbQuality), tmpThumbPng, '-o', outThumbWebp]);
+
+  fs.rmSync(tmpFullPng, { force: true });
+  fs.rmSync(tmpThumbPng, { force: true });
+}
+
+async function convertWebpToThumb({
+  inputWebpPath,
+  outThumbWebp,
+  tmpDecodedPng,
+  tmpThumbPng,
+  thumbSize,
+  thumbQuality,
+}) {
+  await execFileAsync('dwebp', ['-quiet', inputWebpPath, '-o', tmpDecodedPng]);
+  await execFileAsync('sips', ['-Z', String(thumbSize), tmpDecodedPng, '--out', tmpThumbPng]);
+  await execFileAsync('cwebp', ['-quiet', '-q', String(thumbQuality), tmpThumbPng, '-o', outThumbWebp]);
+
+  fs.rmSync(tmpDecodedPng, { force: true });
+  fs.rmSync(tmpThumbPng, { force: true });
 }
 
 async function uploadFile(bucket, objectName, filePath, token) {
@@ -159,7 +217,7 @@ async function uploadFile(bucket, objectName, filePath, token) {
     headers: {
       Authorization: `Bearer ${token}`,
       'Content-Type': 'image/webp',
-      'Cache-Control': 'public, max-age=86400',
+      'Cache-Control': CACHE_CONTROL,
     },
     body: data,
   });
@@ -168,6 +226,18 @@ async function uploadFile(bucket, objectName, filePath, token) {
     throw new Error(`Upload failed for ${objectName} (${res.status}): ${body}`);
   }
   return data.length;
+}
+
+async function downloadObject(bucket, objectName, destPath, token) {
+  const url = `https://storage.googleapis.com/storage/v1/b/${encodeURIComponent(bucket)}/o/${encodeURIComponent(objectName)}?alt=media`;
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) {
+    throw new Error(`Download failed for ${objectName} (${res.status}): ${await res.text()}`);
+  }
+  const buf = Buffer.from(await res.arrayBuffer());
+  fs.writeFileSync(destPath, buf);
 }
 
 async function listBucketObjects(bucket, prefix, token) {
@@ -210,91 +280,202 @@ async function runPool(items, concurrency, worker) {
   return results;
 }
 
-async function main() {
-  const opts = parseArgs(process.argv.slice(2));
-  if (!fs.existsSync(opts.sourceDir)) {
-    throw new Error(`Source folder not found: ${opts.sourceDir}`);
-  }
-
-  const { idSet, unprefixedMap } = loadGlobeIds();
-  const entries = fs
-    .readdirSync(opts.sourceDir)
-    .filter((f) => SUPPORTED_EXTS.has(path.extname(f).toLowerCase()))
-    .sort();
-
-  const tasks = [];
-  const unmatched = [];
-  const seenIds = new Set();
-
-  for (const file of entries) {
-    const globeId = resolveGlobeId(file, idSet, unprefixedMap);
-    if (!globeId) {
-      unmatched.push(file);
-      continue;
-    }
-    if (seenIds.has(globeId)) {
-      console.warn(`Warning: duplicate source image for "${globeId}" (${file}), skipping.`);
-      continue;
-    }
-    seenIds.add(globeId);
-    tasks.push({
-      file,
-      inputPath: path.join(opts.sourceDir, file),
-      globeId,
-      objectName: `globes/${globeId}.webp`,
-    });
-  }
-
-  console.log(`Found ${entries.length} image(s) in ${opts.sourceDir}`);
-  console.log(`Matched ${tasks.length} globe ID(s).`);
-
-  const renamed = tasks.filter(
-    (t) => path.basename(t.file, path.extname(t.file)).toLowerCase() !== t.globeId
+async function runBackfillThumbs(opts, token, tmpDir) {
+  const existing = await listBucketObjects(opts.bucket, 'globes/', token);
+  const fullObjects = existing.filter((name) => /^globes\/[^/]+\.webp$/i.test(name));
+  const existingThumbs = new Set(
+    existing
+      .filter((name) => /^globes\/thumbs\/[^/]+\.webp$/i.test(name))
+      .map((name) => path.basename(name, '.webp'))
   );
-  if (renamed.length > 0) {
-    console.log(`\nMapped ${renamed.length} filename(s) to canonical globe IDs:`);
-    for (const r of renamed) {
-      console.log(`  ${r.file} -> ${r.objectName}`);
-    }
-  }
 
-  if (unmatched.length > 0) {
-    console.warn(`\nSkipped ${unmatched.length} unmatched file(s):`);
-    for (const u of unmatched) console.warn(`  - ${u}`);
-  }
+  const targets = fullObjects
+    .map((objectName) => ({
+      globeId: path.basename(objectName, '.webp'),
+      objectName,
+      thumbObjectName: `globes/thumbs/${path.basename(objectName)}`,
+    }))
+    .filter((t) => opts.forceThumbs || !existingThumbs.has(t.globeId));
 
-  if (opts.dryRun) {
-    console.log('\nDry run complete — no files converted or uploaded.');
+  console.log(
+    `\nFound ${fullObjects.length} full-size WebP image(s) in gs://${opts.bucket}/globes/ (${existingThumbs.size} already have thumbnails).`
+  );
+
+  if (targets.length === 0) {
+    console.log('All existing globe photos already have thumbnails.');
     return;
   }
 
-  checkTools();
+  if (opts.dryRun) {
+    console.log(`Dry run: would generate and upload ${targets.length} thumbnail(s):`);
+    for (const t of targets) console.log(`  ${t.objectName} -> ${t.thumbObjectName}`);
+    return;
+  }
+
+  console.log(
+    `Generating and uploading ${targets.length} thumbnail(s) (max ${opts.thumbSize}px, WebP q=${opts.thumbQuality}) to gs://${opts.bucket}/globes/thumbs/ ...`
+  );
+
+  let totalThumbBytes = 0;
+  let completed = 0;
+
+  await runPool(targets, 6, async (target) => {
+    const localWebp = path.join(tmpDir, `src-${target.globeId}.webp`);
+    const tmpDecodedPng = path.join(tmpDir, `dec-${target.globeId}.png`);
+    const tmpThumbPng = path.join(tmpDir, `thumb-${target.globeId}.png`);
+    const outThumbWebp = path.join(tmpDir, `thumb-${target.globeId}.webp`);
+
+    await downloadObject(opts.bucket, target.objectName, localWebp, token);
+    await convertWebpToThumb({
+      inputWebpPath: localWebp,
+      outThumbWebp,
+      tmpDecodedPng,
+      tmpThumbPng,
+      thumbSize: opts.thumbSize,
+      thumbQuality: opts.thumbQuality,
+    });
+    const bytes = await uploadFile(opts.bucket, target.thumbObjectName, outThumbWebp, token);
+    fs.rmSync(localWebp, { force: true });
+    fs.rmSync(outThumbWebp, { force: true });
+
+    totalThumbBytes += bytes;
+    completed += 1;
+    if (completed % 10 === 0 || completed === targets.length) {
+      console.log(`  Progress: ${completed}/${targets.length}`);
+    }
+  });
+
+  console.log(
+    `\nUploaded ${targets.length} thumbnail(s) (${(totalThumbBytes / 1024).toFixed(1)} KB total, avg ${(totalThumbBytes / targets.length / 1024).toFixed(1)} KB/thumb).`
+  );
+}
+
+async function main() {
+  const opts = parseArgs(process.argv.slice(2));
+  const tasks = [];
+
+  if (opts.sourceDir) {
+    if (!fs.existsSync(opts.sourceDir)) {
+      throw new Error(`Source folder not found: ${opts.sourceDir}`);
+    }
+
+    const { idSet, unprefixedMap } = loadGlobeIds();
+    const entries = fs
+      .readdirSync(opts.sourceDir)
+      .filter((f) => SUPPORTED_EXTS.has(path.extname(f).toLowerCase()))
+      .sort();
+
+    const unmatched = [];
+    const seenIds = new Set();
+
+    for (const file of entries) {
+      const globeId = resolveGlobeId(file, idSet, unprefixedMap);
+      if (!globeId) {
+        unmatched.push(file);
+        continue;
+      }
+      if (seenIds.has(globeId)) {
+        console.warn(`Warning: duplicate source image for "${globeId}" (${file}), skipping.`);
+        continue;
+      }
+      seenIds.add(globeId);
+      tasks.push({
+        file,
+        inputPath: path.join(opts.sourceDir, file),
+        globeId,
+        objectName: `globes/${globeId}.webp`,
+        thumbObjectName: `globes/thumbs/${globeId}.webp`,
+      });
+    }
+
+    console.log(`Found ${entries.length} image(s) in ${opts.sourceDir}`);
+    console.log(`Matched ${tasks.length} globe ID(s).`);
+
+    const renamed = tasks.filter(
+      (t) => path.basename(t.file, path.extname(t.file)).toLowerCase() !== t.globeId
+    );
+    if (renamed.length > 0) {
+      console.log(`\nMapped ${renamed.length} filename(s) to canonical globe IDs:`);
+      for (const r of renamed) {
+        console.log(`  ${r.file} -> ${r.objectName} (+ ${r.thumbObjectName})`);
+      }
+    }
+
+    if (unmatched.length > 0) {
+      console.warn(`\nSkipped ${unmatched.length} unmatched file(s):`);
+      for (const u of unmatched) console.warn(`  - ${u}`);
+    }
+
+    if (opts.dryRun && !opts.backfillThumbs) {
+      console.log('\nDry run complete — no files converted or uploaded.');
+      return;
+    }
+  }
+
+  const requiredBins = opts.backfillThumbs ? ['sips', 'cwebp', 'dwebp'] : ['sips', 'cwebp'];
+  if (!opts.dryRun) {
+    checkTools(requiredBins);
+  }
   const token = getFirebaseAccessToken();
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'travel-globes-'));
 
-  let totalBytes = 0;
-  let completed = 0;
-
   try {
-    console.log(`\nConverting (max ${opts.maxSize}px, WebP q=${opts.quality}) and uploading to gs://${opts.bucket}/globes/ ...`);
+    if (tasks.length > 0 && !opts.dryRun) {
+      let totalFullBytes = 0;
+      let totalThumbBytes = 0;
+      let completed = 0;
 
-    await runPool(tasks, 6, async (task) => {
-      const tmpPng = path.join(tmpDir, `${task.globeId}.png`);
-      const outWebp = path.join(tmpDir, `${task.globeId}.webp`);
-      await convertToWebp(task.inputPath, outWebp, tmpPng, opts.maxSize, opts.quality);
-      const bytes = await uploadFile(opts.bucket, task.objectName, outWebp, token);
-      totalBytes += bytes;
-      completed += 1;
-      if (completed % 10 === 0 || completed === tasks.length) {
-        console.log(`  Progress: ${completed}/${tasks.length}`);
-      }
-    });
+      console.log(
+        `\nConverting full (max ${opts.maxSize}px, q=${opts.quality}) + thumbs (max ${opts.thumbSize}px, q=${opts.thumbQuality}) and uploading to gs://${opts.bucket}/globes/ ...`
+      );
 
-    console.log(
-      `\nUploaded ${tasks.length} WebP image(s) (${(totalBytes / 1024 / 1024).toFixed(2)} MB total, avg ${Math.round(totalBytes / tasks.length / 1024)} KB/image).`
-    );
+      await runPool(tasks, 6, async (task) => {
+        const tmpFullPng = path.join(tmpDir, `${task.globeId}.png`);
+        const tmpThumbPng = path.join(tmpDir, `${task.globeId}-thumb.png`);
+        const outFullWebp = path.join(tmpDir, `${task.globeId}.webp`);
+        const outThumbWebp = path.join(tmpDir, `${task.globeId}-thumb.webp`);
 
-    if (opts.cleanHeic) {
+        await convertToFullAndThumb({
+          inputPath: task.inputPath,
+          outFullWebp,
+          outThumbWebp,
+          tmpFullPng,
+          tmpThumbPng,
+          maxSize: opts.maxSize,
+          quality: opts.quality,
+          thumbSize: opts.thumbSize,
+          thumbQuality: opts.thumbQuality,
+        });
+
+        const [fullBytes, thumbBytes] = await Promise.all([
+          uploadFile(opts.bucket, task.objectName, outFullWebp, token),
+          uploadFile(opts.bucket, task.thumbObjectName, outThumbWebp, token),
+        ]);
+
+        fs.rmSync(outFullWebp, { force: true });
+        fs.rmSync(outThumbWebp, { force: true });
+
+        totalFullBytes += fullBytes;
+        totalThumbBytes += thumbBytes;
+        completed += 1;
+        if (completed % 10 === 0 || completed === tasks.length) {
+          console.log(`  Progress: ${completed}/${tasks.length}`);
+        }
+      });
+
+      console.log(
+        `\nUploaded ${tasks.length} full WebP image(s) (${(totalFullBytes / 1024 / 1024).toFixed(2)} MB total, avg ${Math.round(totalFullBytes / tasks.length / 1024)} KB/image).`
+      );
+      console.log(
+        `Uploaded ${tasks.length} WebP thumbnail(s) (${(totalThumbBytes / 1024).toFixed(1)} KB total, avg ${(totalThumbBytes / tasks.length / 1024).toFixed(1)} KB/thumb).`
+      );
+    }
+
+    if (opts.backfillThumbs) {
+      await runBackfillThumbs(opts, token, tmpDir);
+    }
+
+    if (opts.cleanHeic && !opts.dryRun) {
       const existing = await listBucketObjects(opts.bucket, 'globes/', token);
       const heicObjects = existing.filter((name) => /\.heic$/i.test(name));
       if (heicObjects.length > 0) {

@@ -51,6 +51,7 @@ export function Sidebar({
 }: SidebarProps) {
   const [showRules, setShowRules] = useState(false);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const [loadedImages, setLoadedImages] = useState<Record<string, boolean>>({});
   const [collapsedRegions, setCollapsedRegions] = useState<
     Partial<Record<Region, boolean>>
   >({});
@@ -328,19 +329,45 @@ export function Sidebar({
                                 color: regionMeta.color,
                               }}
                             >
-                              {globe.image && !failedImages[globe.id] ? (
-                                <img
-                                  src={globe.image}
-                                  alt={`${globe.name} travel globe`}
-                                  className="globe-row-thumb-img"
-                                  loading="lazy"
-                                  decoding="async"
-                                  onError={() =>
-                                    setFailedImages((prev) =>
-                                      prev[globe.id] ? prev : { ...prev, [globe.id]: true }
-                                    )
-                                  }
-                                />
+                              {(globe.thumbnail ?? globe.image) && !failedImages[globe.id] ? (
+                                <>
+                                  {!loadedImages[globe.id] && (
+                                    <span
+                                      className="photo-spinner is-small"
+                                      role="status"
+                                      aria-label="Loading photo"
+                                    />
+                                  )}
+                                  <img
+                                    ref={(img) => {
+                                      if (
+                                        img &&
+                                        img.complete &&
+                                        img.naturalWidth > 0 &&
+                                        !loadedImages[globe.id]
+                                      ) {
+                                        setLoadedImages((prev) =>
+                                          prev[globe.id] ? prev : { ...prev, [globe.id]: true }
+                                        );
+                                      }
+                                    }}
+                                    src={globe.thumbnail ?? globe.image}
+                                    alt={`${globe.name} travel globe`}
+                                    className={`globe-row-thumb-img ${loadedImages[globe.id] ? 'is-loaded' : ''}`}
+                                    loading="lazy"
+                                    decoding="async"
+                                    onLoad={() =>
+                                      setLoadedImages((prev) =>
+                                        prev[globe.id] ? prev : { ...prev, [globe.id]: true }
+                                      )
+                                    }
+                                    onError={() =>
+                                      setFailedImages((prev) =>
+                                        prev[globe.id] ? prev : { ...prev, [globe.id]: true }
+                                      )
+                                    }
+                                  />
+                                </>
                               ) : (
                                 <Camera size={14} strokeWidth={1.85} />
                               )}
