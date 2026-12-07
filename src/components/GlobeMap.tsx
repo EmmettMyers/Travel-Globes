@@ -239,12 +239,12 @@ function MapController({
     },
   });
 
-  // Keep Leaflet viewport in sync as container resizes (e.g. sidebar toggle)
-  // without auto-panning, which otherwise jumps opposite the sidebar transition.
+  // Keep Leaflet viewport centered in sync with every frame of container resize
+  // (e.g. sidebar toggle) so the map glides smoothly with the animation.
   useEffect(() => {
     const container = map.getContainer();
     const observer = new ResizeObserver(() => {
-      map.invalidateSize({ pan: false, animate: false, debounceMoveend: true });
+      map.invalidateSize({ pan: true, animate: false, debounceMoveend: true });
     });
     observer.observe(container);
     return () => {
