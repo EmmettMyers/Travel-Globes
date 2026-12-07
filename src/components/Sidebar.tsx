@@ -12,6 +12,7 @@ import {
   GlobeItem,
   GlobeRarity,
   RARITIES,
+  RARITY_META,
   REGIONS,
   RULES,
   Region,
@@ -50,7 +51,7 @@ export function Sidebar({
   isOpen,
   onClose,
 }: SidebarProps) {
-  const [showRules, setShowRules] = useState(false);
+  const [showNotes, setShowNotes] = useState(false);
   const [collapsedRegions, setCollapsedRegions] = useState<
     Partial<Record<Region, boolean>>
   >({});
@@ -99,25 +100,55 @@ export function Sidebar({
           </button>
         </div>
 
-        <div className="rules-box">
+        <div className="notes-box">
           <button
             type="button"
-            className="rules-toggle"
-            onClick={() => setShowRules((v) => !v)}
-            aria-expanded={showRules}
+            className="notes-toggle"
+            onClick={() => setShowNotes((v) => !v)}
+            aria-expanded={showNotes}
           >
-            <span className="rules-toggle-left">
+            <span className="notes-toggle-left">
               <ScrollText size={14} />
-              Collection Rules
+              Collection Notes
             </span>
-            {showRules ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+            {showNotes ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
           </button>
-          {showRules && (
-            <ul className="rules-list">
-              {RULES.map((rule, idx) => (
-                <li key={idx}>{rule}</li>
-              ))}
-            </ul>
+          {showNotes && (
+            <div className="notes-content">
+              <div className="notes-section">
+                <h2 className="notes-section-title">Rules</h2>
+                <ul className="rules-list">
+                  {RULES.map((rule, idx) => (
+                    <li key={idx}>{rule}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="notes-section">
+                <h2 className="notes-section-title">Rarities</h2>
+                <dl className="rarity-defs">
+                  {RARITIES.map((rarity) => {
+                    const meta = RARITY_META[rarity];
+                    return (
+                      <div key={rarity} className="rarity-def-row">
+                        <dt>
+                          <span
+                            className="rarity-def-badge"
+                            style={{
+                              backgroundColor: meta.bg,
+                              borderColor: meta.border,
+                              color: meta.color,
+                            }}
+                          >
+                            {meta.label}
+                          </span>
+                        </dt>
+                        <dd>{meta.description}</dd>
+                      </div>
+                    );
+                  })}
+                </dl>
+              </div>
+            </div>
           )}
         </div>
       </div>

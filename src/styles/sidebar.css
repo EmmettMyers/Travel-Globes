@@ -96,8 +96,8 @@
   color: #fffaf0;
 }
 
-/* Rules Box */
-.rules-box {
+/* Collection Notes Box */
+.notes-box {
   margin-top: 12px;
   background: rgba(42, 22, 10, 0.24);
   border: 1px solid rgba(245, 220, 182, 0.28);
@@ -106,7 +106,7 @@
   box-shadow: inset 0 1px 3px rgba(30, 14, 5, 0.24);
 }
 
-.rules-toggle {
+.notes-toggle {
   width: 100%;
   background: transparent;
   border: none;
@@ -123,26 +123,92 @@
     color var(--hover-duration) var(--hover-ease);
 }
 
-.rules-toggle:hover {
+.notes-toggle:hover {
   background: var(--hover-surface-dark);
   color: #fff8eb;
 }
 
-.rules-toggle-left {
+.notes-toggle-left {
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
-.rules-list {
-  margin: 0;
-  padding: 2px 14px 11px 28px;
-  font-size: 0.76rem;
-  line-height: 1.48;
-  color: #e2cca9;
+.notes-content {
+  padding: 10px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  max-height: 220px;
+  overflow-y: auto;
+  border-top: 1px solid rgba(245, 220, 182, 0.16);
+}
+
+.notes-section {
   display: flex;
   flex-direction: column;
   gap: 5px;
+}
+
+.notes-section + .notes-section {
+  padding-top: 9px;
+  border-top: 1px solid rgba(245, 220, 182, 0.16);
+}
+
+.notes-section-title {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #f0dec2;
+}
+
+.rules-list {
+  margin: 0;
+  padding: 0 2px 0 16px;
+  font-size: 0.75rem;
+  line-height: 1.46;
+  color: #e2cca9;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rarity-defs {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rarity-def-row {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  align-items: start;
+  gap: 8px;
+}
+
+.rarity-def-row dt {
+  margin: 0;
+}
+
+.rarity-def-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.rarity-def-row dd {
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.42;
+  color: #e2cca9;
 }
 
 /* Filters */
