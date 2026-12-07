@@ -77,34 +77,24 @@
 .style-dropdown-trigger {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  width: 36px;
   height: 36px;
-  padding: 0 11px;
+  padding: 0;
   background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(10px);
   border: 1px solid rgba(15, 23, 42, 0.1);
   border-radius: 10px;
   box-shadow: var(--shadow-md);
   color: var(--ink);
-  font-family: inherit;
-  font-size: 0.75rem;
-  font-weight: 600;
   cursor: pointer;
   transition: background 0.14s ease, border-color 0.14s ease;
 }
 
-.style-dropdown-trigger:hover {
+.style-dropdown-trigger:hover,
+.style-dropdown-trigger.is-open {
   background: #ffffff;
   border-color: rgba(15, 23, 42, 0.2);
-}
-
-.style-dropdown-trigger .dropdown-chevron {
-  color: var(--ink-muted);
-  transition: transform 0.16s ease;
-}
-
-.style-dropdown-trigger.is-open .dropdown-chevron {
-  transform: rotate(180deg);
 }
 
 .style-dropdown-menu {

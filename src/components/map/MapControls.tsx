@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, Globe2, Layers } from 'lucide-react';
+import { Check, Globe2, Layers } from 'lucide-react';
 import { MapTheme, TILE_LAYERS } from './mapConfig';
 import { UsSilhouetteIcon } from './mapIcons';
 
@@ -70,11 +70,10 @@ export function MapControls({
           onClick={() => setStyleMenuOpen((open) => !open)}
           aria-haspopup="menu"
           aria-expanded={styleMenuOpen}
-          title="Change map style"
+          aria-label={`Change map style (current: ${TILE_LAYERS[mapTheme].label})`}
+          title={`Map style: ${TILE_LAYERS[mapTheme].label}`}
         >
-          <Layers size={14} />
-          <span>{TILE_LAYERS[mapTheme].label}</span>
-          <ChevronDown size={14} className="dropdown-chevron" />
+          <Layers size={15} />
         </button>
 
         {styleMenuOpen && (
