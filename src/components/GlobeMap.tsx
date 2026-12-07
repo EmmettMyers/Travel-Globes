@@ -29,6 +29,7 @@ import {
   GlobeItem,
   REGIONS,
   REGION_META,
+  SIZE_META,
 } from '../data/globes';
 import {
   GlobeCluster,
@@ -629,6 +630,7 @@ export function GlobeMap({
     const isSelected = selectedGlobe?.id === globe.id;
     const regionMeta = REGION_META[globe.region];
     const categoryMeta = CATEGORY_META[globe.category];
+    const sizeMeta = SIZE_META[globe.size];
     const baseZ = isSpiderfied ? 600 : globe.category === 'Landmark' ? 200 : 0;
 
     return (
@@ -781,9 +783,18 @@ export function GlobeMap({
               </div>
               <h3 className="popup-title">{globe.name}</h3>
               <p className="popup-subtitle">{globe.subtitle}</p>
-              <div className="popup-coords">
-                {Math.abs(globe.lat).toFixed(2)}°{globe.lat >= 0 ? 'N' : 'S'},{' '}
-                {Math.abs(globe.lng).toFixed(2)}°{globe.lng >= 0 ? 'E' : 'W'}
+              <div className="popup-fields">
+                <div className="popup-field">
+                  <span className="popup-field-label">Size</span>
+                  <span className="popup-field-value">{sizeMeta.label}</span>
+                </div>
+                <div className="popup-field">
+                  <span className="popup-field-label">Coordinates</span>
+                  <span className="popup-field-value popup-field-coords">
+                    {Math.abs(globe.lat).toFixed(2)}°{globe.lat >= 0 ? 'N' : 'S'},{' '}
+                    {Math.abs(globe.lng).toFixed(2)}°{globe.lng >= 0 ? 'E' : 'W'}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
@@ -1086,7 +1097,19 @@ export function GlobeMap({
               />
               <figcaption className="photo-lightbox-caption">
                 <span className="photo-lightbox-title">{lightboxGlobe.name}</span>
-                <span className="photo-lightbox-subtitle">{lightboxGlobe.subtitle}</span>
+                <div className="photo-lightbox-meta">
+                  <span className="photo-lightbox-subtitle">{lightboxGlobe.subtitle}</span>
+                  <span
+                    className="photo-lightbox-size-pill"
+                    style={{
+                      color: SIZE_META[lightboxGlobe.size].color,
+                      backgroundColor: SIZE_META[lightboxGlobe.size].bg,
+                      borderColor: SIZE_META[lightboxGlobe.size].border,
+                    }}
+                  >
+                    {SIZE_META[lightboxGlobe.size].label}
+                  </span>
+                </div>
               </figcaption>
             </figure>
           </div>,

@@ -1,5 +1,6 @@
 export type Region = 'Central' | 'South' | 'West' | 'East' | 'International';
 export type Category = 'City' | 'State' | 'Country' | 'Landmark';
+export type GlobeSize = 'Small' | 'Medium' | 'Large';
 
 export interface GlobeItem {
   id: string;
@@ -7,11 +8,16 @@ export interface GlobeItem {
   subtitle: string;
   region: Region;
   category: Category;
+  size: GlobeSize;
   lat: number;
   lng: number;
   image?: string;
   thumbnail?: string;
 }
+
+type RawGlobeItem = Omit<GlobeItem, 'size'> & {
+  size?: GlobeSize;
+};
 
 export const RULES: string[] = [
   'Can be a city, state, landmark, or country',
@@ -21,6 +27,7 @@ export const RULES: string[] = [
 
 export const REGIONS: Region[] = ['Central', 'South', 'West', 'East', 'International'];
 export const CATEGORIES: Category[] = ['City', 'State', 'Country', 'Landmark'];
+export const SIZES: GlobeSize[] = ['Small', 'Medium', 'Large'];
 
 export const REGION_META: Record<
   Region,
@@ -92,6 +99,30 @@ export const CATEGORY_META: Record<
   },
 };
 
+export const SIZE_META: Record<
+  GlobeSize,
+  { color: string; bg: string; border: string; label: string }
+> = {
+  Small: {
+    color: '#0891b2',
+    bg: '#ecfeff',
+    border: '#a5f3fc',
+    label: 'Small',
+  },
+  Medium: {
+    color: '#475569',
+    bg: '#f1f5f9',
+    border: '#cbd5e1',
+    label: 'Medium',
+  },
+  Large: {
+    color: '#b45309',
+    bg: '#fffbeb',
+    border: '#fcd34d',
+    label: 'Large',
+  },
+};
+
 export const STORAGE_BUCKET = 'emmetts-travel-globes.firebasestorage.app';
 
 export function getGlobeImageUrl(id: string): string {
@@ -102,7 +133,7 @@ export function getGlobeThumbUrl(id: string): string {
   return `https://firebasestorage.googleapis.com/v0/b/${STORAGE_BUCKET}/o/${encodeURIComponent(`globes/thumbs/${id}.webp`)}?alt=media`;
 }
 
-const RAW_GLOBES: GlobeItem[] = [
+const RAW_GLOBES: RawGlobeItem[] = [
   // ========================
   // CENTRAL — Cities (9)
   // ========================
@@ -234,6 +265,7 @@ const RAW_GLOBES: GlobeItem[] = [
 
 export const GLOBES: GlobeItem[] = RAW_GLOBES.map((globe) => ({
   ...globe,
+  size: globe.size ?? 'Medium',
   image: globe.image ?? getGlobeImageUrl(globe.id),
   thumbnail: globe.thumbnail ?? getGlobeThumbUrl(globe.id),
 }));

@@ -1,12 +1,13 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { PanelLeftOpen } from 'lucide-react';
-import { Category, GLOBES, GlobeItem, Region } from './data/globes';
+import { Category, GLOBES, GlobeItem, GlobeSize, Region } from './data/globes';
 import { GlobeMap, ViewCommand } from './components/GlobeMap';
 import { Sidebar } from './components/Sidebar';
 
 export default function App() {
   const [selectedRegion, setSelectedRegion] = useState<Region | 'All'>('All');
   const [selectedCategory, setSelectedCategory] = useState<Category | 'All'>('All');
+  const [selectedSize, setSelectedSize] = useState<GlobeSize | 'All'>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedGlobe, setSelectedGlobe] = useState<GlobeItem | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(() =>
@@ -33,13 +34,16 @@ export default function App() {
       if (selectedCategory !== 'All' && globe.category !== selectedCategory) {
         return false;
       }
+      if (selectedSize !== 'All' && globe.size !== selectedSize) {
+        return false;
+      }
       if (q) {
-        const haystack = `${globe.name} ${globe.subtitle} ${globe.region} ${globe.category}`.toLowerCase();
+        const haystack = `${globe.name} ${globe.subtitle} ${globe.region} ${globe.category} ${globe.size}`.toLowerCase();
         if (!haystack.includes(q)) return false;
       }
       return true;
     });
-  }, [selectedRegion, selectedCategory, searchQuery]);
+  }, [selectedRegion, selectedCategory, selectedSize, searchQuery]);
 
   const handleSelectRegion = useCallback(
     (region: Region | 'All') => {
@@ -106,6 +110,8 @@ export default function App() {
         onSelectRegion={handleSelectRegion}
         selectedCategory={selectedCategory}
         onSelectCategory={setSelectedCategory}
+        selectedSize={selectedSize}
+        onSelectSize={setSelectedSize}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         selectedGlobe={selectedGlobe}

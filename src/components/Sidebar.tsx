@@ -17,10 +17,13 @@ import {
   Category,
   GLOBES,
   GlobeItem,
+  GlobeSize,
   REGIONS,
   REGION_META,
   RULES,
   Region,
+  SIZES,
+  SIZE_META,
 } from '../data/globes';
 
 interface SidebarProps {
@@ -29,6 +32,8 @@ interface SidebarProps {
   onSelectRegion: (region: Region | 'All') => void;
   selectedCategory: Category | 'All';
   onSelectCategory: (category: Category | 'All') => void;
+  selectedSize: GlobeSize | 'All';
+  onSelectSize: (size: GlobeSize | 'All') => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
   selectedGlobe: GlobeItem | null;
@@ -43,6 +48,8 @@ export function Sidebar({
   onSelectRegion,
   selectedCategory,
   onSelectCategory,
+  selectedSize,
+  onSelectSize,
   searchQuery,
   onSearchChange,
   selectedGlobe,
@@ -75,14 +82,28 @@ export function Sidebar({
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = { All: 0 };
     for (const c of CATEGORIES) counts[c] = 0;
-    const base =
-      selectedRegion === 'All'
-        ? GLOBES
-        : GLOBES.filter((g) => g.region === selectedRegion);
+    const base = GLOBES.filter((g) => {
+      if (selectedRegion !== 'All' && g.region !== selectedRegion) return false;
+      if (selectedSize !== 'All' && g.size !== selectedSize) return false;
+      return true;
+    });
     counts.All = base.length;
     for (const g of base) counts[g.category] += 1;
     return counts;
-  }, [selectedRegion]);
+  }, [selectedRegion, selectedSize]);
+
+  const sizeCounts = useMemo(() => {
+    const counts: Record<string, number> = { All: 0 };
+    for (const s of SIZES) counts[s] = 0;
+    const base = GLOBES.filter((g) => {
+      if (selectedRegion !== 'All' && g.region !== selectedRegion) return false;
+      if (selectedCategory !== 'All' && g.category !== selectedCategory) return false;
+      return true;
+    });
+    counts.All = base.length;
+    for (const g of base) counts[g.size] += 1;
+    return counts;
+  }, [selectedRegion, selectedCategory]);
 
   const groupedGlobes = useMemo(() => {
     const groups: { region: Region; items: GlobeItem[] }[] = [];
@@ -97,7 +118,8 @@ export function Sidebar({
 
   const activeFilterCount =
     (selectedRegion !== 'All' ? 1 : 0) +
-    (selectedCategory !== 'All' ? 1 : 0);
+    (selectedCategory !== 'All' ? 1 : 0) +
+    (selectedSize !== 'All' ? 1 : 0);
 
   const hasActiveFilters =
     activeFilterCount > 0 || searchQuery.trim() !== '';
@@ -235,6 +257,21 @@ export function Sidebar({
                 <X size={12} />
               </button>
             )}
+            {selectedSize !== 'All' && (
+              <button
+                type="button"
+                className="active-filter-chip"
+                onClick={() => onSelectSize('All')}
+                style={{
+                  backgroundColor: SIZE_META[selectedSize].bg,
+                  borderColor: SIZE_META[selectedSize].border,
+                  color: SIZE_META[selectedSize].color,
+                }}
+              >
+                {selectedSize}
+                <X size={12} />
+              </button>
+            )}
             <span className="results-counter active-filters-count">
               {filteredGlobes.length} of {GLOBES.length}
             </span>
@@ -254,6 +291,7 @@ export function Sidebar({
                     onClick={() => {
                       onSelectRegion('All');
                       onSelectCategory('All');
+                      onSelectSize('All');
                       onSearchChange('');
                     }}
                   >
@@ -304,9 +342,6 @@ export function Sidebar({
             <div className="filter-section">
               <div className="filter-label-row">
                 <span className="filter-label">Type</span>
-                <span className="results-counter">
-                  Showing {filteredGlobes.length} of {GLOBES.length}
-                </span>
               </div>
               <div className="pill-row">
                 <button
@@ -338,6 +373,50 @@ export function Sidebar({
                       onClick={() => onSelectCategory(category)}
                     >
                       {meta.plural}
+                      <span className="pill-count">{count}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Size Filter Pills */}
+            <div className="filter-section">
+              <div className="filter-label-row">
+                <span className="filter-label">Size</span>
+                <span className="results-counter">
+                  Showing {filteredGlobes.length} of {GLOBES.length}
+                </span>
+              </div>
+              <div className="pill-row">
+                <button
+                  type="button"
+                  className={`filter-pill is-subtle ${selectedSize === 'All' ? 'is-active' : ''}`}
+                  onClick={() => onSelectSize('All')}
+                >
+                  All <span className="pill-count">{sizeCounts.All}</span>
+                </button>
+                {SIZES.map((size) => {
+                  const count = sizeCounts[size];
+                  const meta = SIZE_META[size];
+                  const isActive = selectedSize === size;
+                  return (
+                    <button
+                      key={size}
+                      type="button"
+                      className={`filter-pill is-subtle ${isActive ? 'is-active' : ''}`}
+                      style={
+                        isActive
+                          ? {
+                              backgroundColor: meta.color,
+                              borderColor: meta.color,
+                              color: '#ffffff',
+                            }
+                          : undefined
+                      }
+                      onClick={() => onSelectSize(size)}
+                    >
+                      {meta.label}
                       <span className="pill-count">{count}</span>
                     </button>
                   );
