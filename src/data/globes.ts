@@ -222,7 +222,7 @@ const RAW_GLOBES: GlobeItem[] = [
   // WEST — States (7)
   { id: 'state-california', name: 'California', subtitle: 'United States', region: 'West', category: 'State', size: 'Medium', rarity: 'Common', lat: 36.7783, lng: -119.4179 },
   { id: 'state-washington', name: 'Washington', subtitle: 'United States', region: 'West', category: 'State', size: 'Small', rarity: 'Uncommon', lat: 47.7511, lng: -120.7401 },
-  { id: 'state-arizona', name: 'Arizona', subtitle: 'United States', region: 'West', category: 'State', size: 'Medium', rarity: 'Common', lat: 34.0489, lng: -111.0937 },
+  { id: 'state-arizona', name: 'Arizona', subtitle: 'United States', region: 'West', category: 'State', size: 'Medium', rarity: 'Uncommon', lat: 34.0489, lng: -111.0937 },
   { id: 'state-wyoming', name: 'Wyoming', subtitle: 'United States', region: 'West', category: 'State', size: 'Medium', rarity: 'Rare', lat: 43.076, lng: -107.2903 },
   { id: 'state-utah', name: 'Utah', subtitle: 'United States', region: 'West', category: 'State', size: 'Small', rarity: 'Uncommon', lat: 39.321, lng: -111.0937 },
   { id: 'state-nevada', name: 'Nevada', subtitle: 'United States', region: 'West', category: 'State', size: 'Small', rarity: 'Rare', lat: 38.8026, lng: -116.4194 },
