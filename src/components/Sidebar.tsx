@@ -17,13 +17,13 @@ import {
   Category,
   GLOBES,
   GlobeItem,
-  GlobeSize,
+  GlobeRarity,
+  RARITIES,
+  RARITY_META,
   REGIONS,
   REGION_META,
   RULES,
   Region,
-  SIZES,
-  SIZE_META,
 } from '../data/globes';
 
 interface SidebarProps {
@@ -32,8 +32,8 @@ interface SidebarProps {
   onSelectRegion: (region: Region | 'All') => void;
   selectedCategory: Category | 'All';
   onSelectCategory: (category: Category | 'All') => void;
-  selectedSize: GlobeSize | 'All';
-  onSelectSize: (size: GlobeSize | 'All') => void;
+  selectedRarity: GlobeRarity | 'All';
+  onSelectRarity: (rarity: GlobeRarity | 'All') => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
   selectedGlobe: GlobeItem | null;
@@ -48,8 +48,8 @@ export function Sidebar({
   onSelectRegion,
   selectedCategory,
   onSelectCategory,
-  selectedSize,
-  onSelectSize,
+  selectedRarity,
+  onSelectRarity,
   searchQuery,
   onSearchChange,
   selectedGlobe,
@@ -84,24 +84,24 @@ export function Sidebar({
     for (const c of CATEGORIES) counts[c] = 0;
     const base = GLOBES.filter((g) => {
       if (selectedRegion !== 'All' && g.region !== selectedRegion) return false;
-      if (selectedSize !== 'All' && g.size !== selectedSize) return false;
+      if (selectedRarity !== 'All' && g.rarity !== selectedRarity) return false;
       return true;
     });
     counts.All = base.length;
     for (const g of base) counts[g.category] += 1;
     return counts;
-  }, [selectedRegion, selectedSize]);
+  }, [selectedRegion, selectedRarity]);
 
-  const sizeCounts = useMemo(() => {
+  const rarityCounts = useMemo(() => {
     const counts: Record<string, number> = { All: 0 };
-    for (const s of SIZES) counts[s] = 0;
+    for (const r of RARITIES) counts[r] = 0;
     const base = GLOBES.filter((g) => {
       if (selectedRegion !== 'All' && g.region !== selectedRegion) return false;
       if (selectedCategory !== 'All' && g.category !== selectedCategory) return false;
       return true;
     });
     counts.All = base.length;
-    for (const g of base) counts[g.size] += 1;
+    for (const g of base) counts[g.rarity] += 1;
     return counts;
   }, [selectedRegion, selectedCategory]);
 
@@ -119,7 +119,7 @@ export function Sidebar({
   const activeFilterCount =
     (selectedRegion !== 'All' ? 1 : 0) +
     (selectedCategory !== 'All' ? 1 : 0) +
-    (selectedSize !== 'All' ? 1 : 0);
+    (selectedRarity !== 'All' ? 1 : 0);
 
   const hasActiveFilters =
     activeFilterCount > 0 || searchQuery.trim() !== '';
@@ -254,18 +254,18 @@ export function Sidebar({
                 <X size={12} />
               </button>
             )}
-            {selectedSize !== 'All' && (
+            {selectedRarity !== 'All' && (
               <button
                 type="button"
                 className="active-filter-chip"
-                onClick={() => onSelectSize('All')}
+                onClick={() => onSelectRarity('All')}
                 style={{
-                  backgroundColor: SIZE_META[selectedSize].bg,
-                  borderColor: SIZE_META[selectedSize].border,
-                  color: SIZE_META[selectedSize].color,
+                  backgroundColor: RARITY_META[selectedRarity].bg,
+                  borderColor: RARITY_META[selectedRarity].border,
+                  color: RARITY_META[selectedRarity].color,
                 }}
               >
-                {selectedSize}
+                {selectedRarity}
                 <X size={12} />
               </button>
             )}
@@ -359,26 +359,26 @@ export function Sidebar({
               </div>
             </div>
 
-            {/* Size Filter Pills */}
+            {/* Rarity Filter Pills */}
             <div className="filter-section">
               <div className="filter-label-row">
-                <span className="filter-label">Size</span>
+                <span className="filter-label">Rarity</span>
               </div>
               <div className="pill-row">
                 <button
                   type="button"
-                  className={`filter-pill is-subtle ${selectedSize === 'All' ? 'is-active' : ''}`}
-                  onClick={() => onSelectSize('All')}
+                  className={`filter-pill is-subtle ${selectedRarity === 'All' ? 'is-active' : ''}`}
+                  onClick={() => onSelectRarity('All')}
                 >
-                  All <span className="pill-count">{sizeCounts.All}</span>
+                  All <span className="pill-count">{rarityCounts.All}</span>
                 </button>
-                {SIZES.map((size) => {
-                  const count = sizeCounts[size];
-                  const meta = SIZE_META[size];
-                  const isActive = selectedSize === size;
+                {RARITIES.map((rarity) => {
+                  const count = rarityCounts[rarity];
+                  const meta = RARITY_META[rarity];
+                  const isActive = selectedRarity === rarity;
                   return (
                     <button
-                      key={size}
+                      key={rarity}
                       type="button"
                       className={`filter-pill is-subtle ${isActive ? 'is-active' : ''}`}
                       style={
@@ -390,7 +390,7 @@ export function Sidebar({
                             }
                           : undefined
                       }
-                      onClick={() => onSelectSize(size)}
+                      onClick={() => onSelectRarity(rarity)}
                     >
                       {meta.label}
                       <span className="pill-count">{count}</span>
@@ -411,7 +411,7 @@ export function Sidebar({
                   onClick={() => {
                     onSelectRegion('All');
                     onSelectCategory('All');
-                    onSelectSize('All');
+                    onSelectRarity('All');
                     onSearchChange('');
                   }}
                 >
@@ -523,7 +523,16 @@ export function Sidebar({
                               <span className="globe-row-name">{globe.name}</span>
                               <span className="globe-row-sub">{globe.subtitle}</span>
                             </span>
-                            <span className="globe-row-tag">{globe.category}</span>
+                            <span
+                              className="globe-row-rarity"
+                              style={{
+                                color: RARITY_META[globe.rarity].color,
+                                backgroundColor: RARITY_META[globe.rarity].bg,
+                                borderColor: RARITY_META[globe.rarity].border,
+                              }}
+                            >
+                              {RARITY_META[globe.rarity].label}
+                            </span>
                           </button>
                         </li>
                       );

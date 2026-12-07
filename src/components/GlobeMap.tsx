@@ -27,7 +27,8 @@ import {
 import {
   CATEGORY_META,
   GlobeItem,
-  REGIONS,
+  RARITIES,
+  RARITY_META,
   REGION_META,
   SIZE_META,
 } from '../data/globes';
@@ -196,12 +197,13 @@ function createSnowGlobeIcon(
   });
 }
 
-const MULTI_REGION_COLOR = '#1e293b';
-
 function getClusterColor(cluster: GlobeCluster): string {
-  const firstRegion = cluster.items[0]?.region;
-  const isSingleRegion = cluster.items.every((g) => g.region === firstRegion);
-  return isSingleRegion && firstRegion ? REGION_META[firstRegion].color : MULTI_REGION_COLOR;
+  let highestIndex = 0;
+  for (const item of cluster.items) {
+    const idx = RARITIES.indexOf(item.rarity);
+    if (idx > highestIndex) highestIndex = idx;
+  }
+  return RARITY_META[RARITIES[highestIndex]].color;
 }
 
 function createClusterIcon(cluster: GlobeCluster): L.DivIcon {
@@ -564,7 +566,7 @@ export function GlobeMap({
   const icons = useMemo(() => {
     const map = new Map<string, L.DivIcon>();
     for (const globe of globes) {
-      const color = REGION_META[globe.region].color;
+      const color = RARITY_META[globe.rarity].color;
       const isSelected = selectedGlobe?.id === globe.id;
       const isSpiderfied = spiderfiedIds.has(globe.id);
       map.set(globe.id, createSnowGlobeIcon(globe, color, isSelected, isSpiderfied));
@@ -631,6 +633,7 @@ export function GlobeMap({
     const regionMeta = REGION_META[globe.region];
     const categoryMeta = CATEGORY_META[globe.category];
     const sizeMeta = SIZE_META[globe.size];
+    const rarityMeta = RARITY_META[globe.rarity];
     const baseZ = isSpiderfied ? 600 : globe.category === 'Landmark' ? 200 : 0;
 
     return (
@@ -785,6 +788,15 @@ export function GlobeMap({
               <p className="popup-subtitle">{globe.subtitle}</p>
               <div className="popup-fields">
                 <div className="popup-field">
+                  <span className="popup-field-label">Rarity</span>
+                  <span
+                    className="popup-field-value"
+                    style={{ color: rarityMeta.color }}
+                  >
+                    {rarityMeta.label}
+                  </span>
+                </div>
+                <div className="popup-field">
                   <span className="popup-field-label">Size</span>
                   <span className="popup-field-value">{sizeMeta.label}</span>
                 </div>
@@ -861,7 +873,7 @@ export function GlobeMap({
                       pathOptions={{
                         color: '#ffffff',
                         weight: 1.5,
-                        fillColor: REGION_META[member.globe.region].color,
+                        fillColor: RARITY_META[member.globe.rarity].color,
                         fillOpacity: 1,
                       }}
                       interactive={false}
@@ -1017,31 +1029,26 @@ export function GlobeMap({
           <div id="map-legend-body">
             <div className="legend-items">
               <div className="legend-row">
-                {REGIONS.filter((region) => region !== 'International').map((region) => (
-                  <div key={region} className="legend-item">
+                {RARITIES.slice(0, 2).map((rarity) => (
+                  <div key={rarity} className="legend-item">
                     <span
                       className="legend-dot"
-                      style={{ backgroundColor: REGION_META[region].color }}
+                      style={{ backgroundColor: RARITY_META[rarity].color }}
                     />
-                    <span>{region}</span>
+                    <span>{RARITY_META[rarity].label}</span>
                   </div>
                 ))}
               </div>
               <div className="legend-row">
-                <div className="legend-item">
-                  <span
-                    className="legend-dot"
-                    style={{ backgroundColor: REGION_META.International.color }}
-                  />
-                  <span>International</span>
-                </div>
-                <div className="legend-item">
-                  <span
-                    className="legend-dot is-multi"
-                    style={{ backgroundColor: MULTI_REGION_COLOR }}
-                  />
-                  <span>Multi-Region</span>
-                </div>
+                {RARITIES.slice(2).map((rarity) => (
+                  <div key={rarity} className="legend-item">
+                    <span
+                      className="legend-dot"
+                      style={{ backgroundColor: RARITY_META[rarity].color }}
+                    />
+                    <span>{RARITY_META[rarity].label}</span>
+                  </div>
+                ))}
               </div>
             </div>
 
@@ -1097,19 +1104,7 @@ export function GlobeMap({
               />
               <figcaption className="photo-lightbox-caption">
                 <span className="photo-lightbox-title">{lightboxGlobe.name}</span>
-                <div className="photo-lightbox-meta">
-                  <span className="photo-lightbox-subtitle">{lightboxGlobe.subtitle}</span>
-                  <span
-                    className="photo-lightbox-size-pill"
-                    style={{
-                      color: SIZE_META[lightboxGlobe.size].color,
-                      backgroundColor: SIZE_META[lightboxGlobe.size].bg,
-                      borderColor: SIZE_META[lightboxGlobe.size].border,
-                    }}
-                  >
-                    {SIZE_META[lightboxGlobe.size].label}
-                  </span>
-                </div>
+                <span className="photo-lightbox-subtitle">{lightboxGlobe.subtitle}</span>
               </figcaption>
             </figure>
           </div>,
