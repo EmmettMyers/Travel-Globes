@@ -142,6 +142,25 @@
   max-height: 220px;
   overflow-y: auto;
   border-top: 1px solid rgba(245, 220, 182, 0.16);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(245, 220, 182, 0.32) transparent;
+}
+
+.notes-content::-webkit-scrollbar {
+  width: 7px;
+}
+
+.notes-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.notes-content::-webkit-scrollbar-thumb {
+  background: rgba(245, 220, 182, 0.32);
+  border-radius: 999px;
+}
+
+.notes-content::-webkit-scrollbar-thumb:hover {
+  background: rgba(245, 220, 182, 0.52);
 }
 
 .notes-section {
