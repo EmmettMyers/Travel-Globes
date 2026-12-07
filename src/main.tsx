@@ -6,6 +6,7 @@ import './styles/sidebar.css';
 import './styles/map.css';
 import './styles/gallery.css';
 import './styles/popup.css';
+import './styles/admin.css';
 import './styles/responsive.css';
 import App from './App';
 

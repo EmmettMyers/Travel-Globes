@@ -1,13 +1,34 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PanelLeftOpen } from 'lucide-react';
-import { Category, GLOBES, GlobeItem, GlobeRarity, Region } from './data/globes';
+import { Category, GlobeItem, GlobeRarity, Region } from './data/globes';
+import { AdminPage } from './components/admin/AdminPage';
 import { GalleryScrollCommand, GlobeGallery } from './components/GlobeGallery';
 import { GlobeMap, ViewCommand } from './components/GlobeMap';
 import { Sidebar } from './components/Sidebar';
 import { ViewMode } from './components/ViewModeToggle';
+import { useGlobes } from './hooks/useGlobes';
 import { isMobileViewport } from './utils/viewport';
 
+function isAdminPath(pathname: string): boolean {
+  return pathname === '/admin' || pathname.startsWith('/admin/');
+}
+
 export default function App() {
+  const [pathname, setPathname] = useState(() => window.location.pathname);
+  const { globes, source, loading: globesLoading, error: globesError } = useGlobes();
+
+  useEffect(() => {
+    const handlePopState = () => setPathname(window.location.pathname);
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const navigateTo = useCallback((nextPath: string) => {
+    if (window.location.pathname === nextPath) return;
+    window.history.pushState({}, '', nextPath);
+    setPathname(nextPath);
+  }, []);
+
   const [selectedRegion, setSelectedRegion] = useState<Region | 'All'>('All');
   const [selectedCategory, setSelectedCategory] = useState<Category | 'All'>('All');
   const [selectedRarity, setSelectedRarity] = useState<GlobeRarity | 'All'>('All');
@@ -31,7 +52,7 @@ export default function App() {
 
   const filteredGlobes = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return GLOBES.filter((globe) => {
+    return globes.filter((globe) => {
       if (selectedRegion !== 'All' && globe.region !== selectedRegion) {
         return false;
       }
@@ -47,14 +68,14 @@ export default function App() {
       }
       return true;
     });
-  }, [selectedRegion, selectedCategory, selectedRarity, searchQuery]);
+  }, [globes, selectedRegion, selectedCategory, selectedRarity, searchQuery]);
 
   const handleSelectRegion = useCallback(
     (region: Region | 'All') => {
       setSelectedRegion(region);
       // Reset category if switching to a region that doesn't have the selected category
       const regionItems =
-        region === 'All' ? GLOBES : GLOBES.filter((g) => g.region === region);
+        region === 'All' ? globes : globes.filter((g) => g.region === region);
       if (
         selectedCategory !== 'All' &&
         !regionItems.some((g) => g.category === selectedCategory)
@@ -68,7 +89,7 @@ export default function App() {
         issueViewCommand({ type: 'fit', items: regionItems });
       }
     },
-    [selectedCategory, issueViewCommand]
+    [globes, selectedCategory, issueViewCommand]
   );
 
   const handleSelectGlobeFromSidebar = useCallback(
@@ -109,14 +130,14 @@ export default function App() {
         if (selectedGlobe) {
           issueViewCommand({ type: 'globe', globe: selectedGlobe });
         } else if (selectedRegion !== 'All') {
-          const regionItems = GLOBES.filter((g) => g.region === selectedRegion);
+          const regionItems = globes.filter((g) => g.region === selectedRegion);
           issueViewCommand({ type: 'fit', items: regionItems });
         } else {
           setViewCommand(null);
         }
       }
     },
-    [viewMode, selectedGlobe, selectedRegion, issueViewCommand]
+    [globes, viewMode, selectedGlobe, selectedRegion, issueViewCommand]
   );
 
   const handleLocateOnMap = useCallback(
@@ -127,6 +148,18 @@ export default function App() {
     },
     [issueViewCommand]
   );
+
+  if (isAdminPath(pathname)) {
+    return (
+      <AdminPage
+        globes={globes}
+        source={source}
+        globesLoading={globesLoading}
+        globesError={globesError}
+        onNavigateHome={() => navigateTo('/')}
+      />
+    );
+  }
 
   return (
     <div className="app-shell">
@@ -151,6 +184,7 @@ export default function App() {
       )}
 
       <Sidebar
+        allGlobes={globes}
         filteredGlobes={filteredGlobes}
         selectedRegion={selectedRegion}
         onSelectRegion={handleSelectRegion}

@@ -4,7 +4,7 @@ import {
   CATEGORIES,
   CATEGORY_META,
   Category,
-  GLOBES,
+  GlobeItem,
   GlobeRarity,
   RARITIES,
   RARITY_META,
@@ -13,6 +13,7 @@ import {
 } from '../../data/globes';
 
 interface SidebarFiltersProps {
+  allGlobes: GlobeItem[];
   filteredCount: number;
   selectedRegion: Region | 'All';
   onSelectRegion: (region: Region | 'All') => void;
@@ -25,6 +26,7 @@ interface SidebarFiltersProps {
 }
 
 export function SidebarFilters({
+  allGlobes,
   filteredCount,
   selectedRegion,
   onSelectRegion,
@@ -38,16 +40,16 @@ export function SidebarFilters({
   const [showFilters, setShowFilters] = useState(false);
 
   const regionCounts = useMemo(() => {
-    const counts: Record<string, number> = { All: GLOBES.length };
+    const counts: Record<string, number> = { All: allGlobes.length };
     for (const r of REGIONS) counts[r] = 0;
-    for (const g of GLOBES) counts[g.region] += 1;
+    for (const g of allGlobes) counts[g.region] += 1;
     return counts;
-  }, []);
+  }, [allGlobes]);
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = { All: 0 };
     for (const c of CATEGORIES) counts[c] = 0;
-    const base = GLOBES.filter((g) => {
+    const base = allGlobes.filter((g) => {
       if (selectedRegion !== 'All' && g.region !== selectedRegion) return false;
       if (selectedRarity !== 'All' && g.rarity !== selectedRarity) return false;
       return true;
@@ -55,12 +57,12 @@ export function SidebarFilters({
     counts.All = base.length;
     for (const g of base) counts[g.category] += 1;
     return counts;
-  }, [selectedRegion, selectedRarity]);
+  }, [allGlobes, selectedRegion, selectedRarity]);
 
   const rarityCounts = useMemo(() => {
     const counts: Record<string, number> = { All: 0 };
     for (const r of RARITIES) counts[r] = 0;
-    const base = GLOBES.filter((g) => {
+    const base = allGlobes.filter((g) => {
       if (selectedRegion !== 'All' && g.region !== selectedRegion) return false;
       if (selectedCategory !== 'All' && g.category !== selectedCategory) return false;
       return true;
@@ -68,7 +70,7 @@ export function SidebarFilters({
     counts.All = base.length;
     for (const g of base) counts[g.rarity] += 1;
     return counts;
-  }, [selectedRegion, selectedCategory]);
+  }, [allGlobes, selectedRegion, selectedCategory]);
 
   const activeFilterCount =
     (selectedRegion !== 'All' ? 1 : 0) +
@@ -162,7 +164,7 @@ export function SidebarFilters({
             </button>
           )}
           <span className="results-counter active-filters-count">
-            {filteredCount} of {GLOBES.length}
+            {filteredCount} of {allGlobes.length}
           </span>
         </div>
       )}
@@ -272,7 +274,7 @@ export function SidebarFilters({
 
           <div className="filter-panel-footer">
             <span className="results-counter">
-              Showing {filteredCount} of {GLOBES.length}
+              Showing {filteredCount} of {allGlobes.length}
             </span>
             {hasActiveFilters && (
               <button

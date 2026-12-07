@@ -8,7 +8,6 @@ import {
 } from 'lucide-react';
 import {
   Category,
-  GLOBES,
   GlobeItem,
   GlobeRarity,
   RARITIES,
@@ -21,6 +20,7 @@ import { GlobeListItem } from './sidebar/GlobeListItem';
 import { SidebarFilters } from './sidebar/SidebarFilters';
 
 interface SidebarProps {
+  allGlobes: GlobeItem[];
   filteredGlobes: GlobeItem[];
   selectedRegion: Region | 'All';
   onSelectRegion: (region: Region | 'All') => void;
@@ -37,6 +37,7 @@ interface SidebarProps {
 }
 
 export function Sidebar({
+  allGlobes,
   filteredGlobes,
   selectedRegion,
   onSelectRegion,
@@ -86,7 +87,7 @@ export function Sidebar({
           <div className="brand-text">
             <h1>Emmett’s Travel Globes</h1>
             <p className="brand-sub">
-              <strong>{GLOBES.length}</strong> unique snow globes collected
+              <strong>{allGlobes.length}</strong> unique snow globes collected
             </p>
           </div>
           <button
@@ -154,6 +155,7 @@ export function Sidebar({
       </div>
 
       <SidebarFilters
+        allGlobes={allGlobes}
         filteredCount={filteredGlobes.length}
         selectedRegion={selectedRegion}
         onSelectRegion={onSelectRegion}
