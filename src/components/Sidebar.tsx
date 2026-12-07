@@ -14,7 +14,6 @@ import {
   GlobeRarity,
   RARITIES,
   REGIONS,
-  REGION_META,
   RULES,
   Region,
 } from '../data/globes';
@@ -147,7 +146,6 @@ export function Sidebar({
           </div>
         ) : (
           groupedGlobes.map(({ region, items }) => {
-            const regionMeta = REGION_META[region];
             const isCollapsed = Boolean(collapsedRegions[region]);
             return (
               <div key={region} className="region-group">
@@ -158,10 +156,6 @@ export function Sidebar({
                   aria-expanded={!isCollapsed}
                 >
                   <ChevronDown size={14} className="region-group-chevron" />
-                  <span
-                    className="region-group-dot"
-                    style={{ backgroundColor: regionMeta.color }}
-                  />
                   <span className="region-group-title">{region}</span>
                   <span className="region-group-count">{items.length}</span>
                 </button>

@@ -446,12 +446,6 @@
   transform: rotate(-90deg);
 }
 
-.region-group-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-
 .region-group-title {
   font-size: 0.73rem;
   font-weight: 700;
