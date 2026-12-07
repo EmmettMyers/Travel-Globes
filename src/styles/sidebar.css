@@ -62,8 +62,9 @@
 }
 
 .brand-sub {
-  margin: 3px 0 0;
-  font-size: 0.78rem;
+  margin: 4px 0 0;
+  font-size: 0.88rem;
+  line-height: 1.3;
   color: #edd9bc;
 }
 
