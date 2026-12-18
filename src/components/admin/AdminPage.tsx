@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { User } from 'firebase/auth';
-import { ArrowLeft, Database, Loader2, LogOut, X } from 'lucide-react';
+import { ArrowLeft, LogOut, X } from 'lucide-react';
 import {
   Category,
-  GLOBES,
   GlobeItem,
   GlobeRarity,
   Region,
@@ -12,10 +11,8 @@ import {
   GlobeInput,
   createGlobe,
   deleteGlobe,
-  seedGlobesToFirestore,
   updateGlobe,
 } from '../../lib/globesService';
-import { GlobesDataSource } from '../../hooks/useGlobes';
 import { AdminAuthGate } from './AdminAuthGate';
 import { AdminGlobesTable } from './AdminGlobesTable';
 import { AdminToolbar } from './AdminToolbar';
@@ -24,7 +21,6 @@ import { GlobeFormModal } from './GlobeFormModal';
 
 interface AdminPageProps {
   globes: GlobeItem[];
-  source: GlobesDataSource;
   globesLoading: boolean;
   globesError: string | null;
   onNavigateHome: () => void;
@@ -47,7 +43,6 @@ interface AdminDashboardProps extends AdminPageProps {
 
 function AdminDashboard({
   globes,
-  source,
   globesLoading,
   globesError,
   onNavigateHome,
@@ -67,7 +62,6 @@ function AdminDashboard({
 
   const [deleteTarget, setDeleteTarget] = useState<GlobeItem | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const [seeding, setSeeding] = useState(false);
   const [banner, setBanner] = useState<{
     type: 'success' | 'error';
     text: string;
@@ -96,26 +90,6 @@ function AdminDashboard({
       })
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [globes, searchQuery, regionFilter, categoryFilter, rarityFilter]);
-
-  const handleSeedFirestore = async () => {
-    setSeeding(true);
-    setBanner(null);
-    try {
-      const count = await seedGlobesToFirestore();
-      setBanner({
-        type: 'success',
-        text: `Imported ${count} globes into Firestore.`,
-      });
-    } catch (err) {
-      setBanner({
-        type: 'error',
-        text:
-          err instanceof Error ? err.message : 'Failed to seed Firestore.',
-      });
-    } finally {
-      setSeeding(false);
-    }
-  };
 
   const handleSaveGlobe = async (input: GlobeInput) => {
     if (modalState.open && modalState.mode === 'create') {
@@ -223,39 +197,6 @@ function AdminDashboard({
         {globesError && (
           <div className="admin-alert is-error">
             <span>{globesError}</span>
-          </div>
-        )}
-
-        {!globesLoading && !globesError && source === 'static' && (
-          <div className="admin-seed-banner">
-            <div className="admin-seed-text">
-              <Database size={18} />
-              <div>
-                <strong>Firestore is currently empty.</strong>
-                <p>
-                  The site is showing the {GLOBES.length} built-in globes from{' '}
-                  <code>src/data/globes.ts</code>. Import them into Firestore
-                  first so you can edit or delete any existing globe.
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              className="admin-btn admin-btn-primary"
-              onClick={handleSeedFirestore}
-              disabled={seeding}
-            >
-              {seeding ? (
-                <Loader2 size={15} className="admin-spin" />
-              ) : (
-                <Database size={15} />
-              )}
-              <span>
-                {seeding
-                  ? 'Importing…'
-                  : `Import ${GLOBES.length} Globes to Firestore`}
-              </span>
-            </button>
           </div>
         )}
 

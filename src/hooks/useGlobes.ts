@@ -1,28 +1,28 @@
 import { useEffect, useState } from 'react';
 import { collection, onSnapshot } from 'firebase/firestore';
-import { GLOBES, GlobeItem } from '../data/globes';
+import { GlobeItem } from '../data/globes';
 import { db } from '../lib/firebase';
 import { GLOBES_COLLECTION, normalizeGlobeDoc } from '../lib/globesService';
 
-export type GlobesDataSource = 'static' | 'firestore';
-
 export interface UseGlobesResult {
   globes: GlobeItem[];
-  source: GlobesDataSource;
-  firestoreCount: number;
   loading: boolean;
   error: string | null;
 }
 
 export function useGlobes(): UseGlobesResult {
-  const [globes, setGlobes] = useState<GlobeItem[]>(GLOBES);
-  const [source, setSource] = useState<GlobesDataSource>('static');
-  const [firestoreCount, setFirestoreCount] = useState<number>(0);
-  const [loading, setLoading] = useState<boolean>(Boolean(db));
+  const [globes, setGlobes] = useState<GlobeItem[]>([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!db) return;
+    if (!db) {
+      setLoading(false);
+      setError(
+        'Firebase is not configured. Add VITE_FIREBASE_* keys to .env.local.'
+      );
+      return;
+    }
 
     let settled = false;
     const timeoutId = window.setTimeout(() => {
@@ -38,30 +38,26 @@ export function useGlobes(): UseGlobesResult {
     const unsubscribe = onSnapshot(
       colRef,
       (snapshot) => {
+        const fromServer = !snapshot.metadata.fromCache;
+        if (snapshot.empty && !fromServer) return;
+
         settled = true;
         window.clearTimeout(timeoutId);
-        setFirestoreCount(snapshot.size);
-        if (snapshot.size > 0) {
-          const items = snapshot.docs
-            .map((docSnap) => normalizeGlobeDoc(docSnap.id, docSnap.data()))
-            .sort((a, b) => a.name.localeCompare(b.name));
-          setGlobes(items);
-          setSource('firestore');
-        } else {
-          setGlobes(GLOBES);
-          setSource('static');
-        }
+        const items = snapshot.docs
+          .map((docSnap) => normalizeGlobeDoc(docSnap.id, docSnap.data()))
+          .sort((a, b) => a.name.localeCompare(b.name));
+        setGlobes(items);
         setError(null);
         setLoading(false);
       },
       (err) => {
-        settled = true;
         window.clearTimeout(timeoutId);
         console.warn('Firestore globes subscription error:', err);
-        setError(err.message);
-        setGlobes(GLOBES);
-        setSource('static');
-        setLoading(false);
+        if (!settled) {
+          settled = true;
+          setError(err.message);
+          setLoading(false);
+        }
       }
     );
 
@@ -71,5 +67,5 @@ export function useGlobes(): UseGlobesResult {
     };
   }, []);
 
-  return { globes, source, firestoreCount, loading, error };
+  return { globes, loading, error };
 }

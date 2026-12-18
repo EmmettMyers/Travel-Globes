@@ -1,15 +1,7 @@
-import {
-  collection,
-  deleteDoc,
-  doc,
-  getDoc,
-  setDoc,
-  writeBatch,
-} from 'firebase/firestore';
+import { deleteDoc, doc, getDoc, setDoc } from 'firebase/firestore';
 import { deleteObject, ref, uploadBytes } from 'firebase/storage';
 import {
   Category,
-  GLOBES,
   GlobeItem,
   GlobeRarity,
   GlobeSize,
@@ -136,41 +128,6 @@ export async function deleteGlobe(id: string): Promise<void> {
       paths.map((p) => deleteObject(ref(storage!, p)))
     );
   }
-}
-
-export async function seedGlobesToFirestore(): Promise<number> {
-  const firestore = requireDb();
-  const chunkSize = 400;
-  let written = 0;
-
-  for (let i = 0; i < GLOBES.length; i += chunkSize) {
-    const batch = writeBatch(firestore);
-    const slice = GLOBES.slice(i, i + chunkSize);
-
-    for (const globe of slice) {
-      const docRef = doc(collection(firestore, GLOBES_COLLECTION), globe.id);
-      batch.set(
-        docRef,
-        {
-          name: globe.name,
-          subtitle: globe.subtitle,
-          region: globe.region,
-          category: globe.category,
-          size: globe.size,
-          rarity: globe.rarity,
-          lat: globe.lat,
-          lng: globe.lng,
-          updatedAt: Date.now(),
-        },
-        { merge: true }
-      );
-      written += 1;
-    }
-
-    await batch.commit();
-  }
-
-  return written;
 }
 
 export interface PreparedGlobePhoto {

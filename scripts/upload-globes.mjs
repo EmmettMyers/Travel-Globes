@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Converts local globe photos (HEIC/JPG/PNG/WebP) to resized WebP images + thumbnails
- * matching globe IDs in `src/data/globes.ts`, and uploads them to Firebase Storage.
+ * matching globe IDs in Cloud Firestore, and uploads them to Firebase Storage.
  *
  * Usage:
  *   node scripts/upload-globes.mjs "<source-folder>" [--clean-heic] [--dry-run]
@@ -24,19 +24,16 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { fileURLToPath } from 'node:url';
 
 const execFileAsync = promisify(execFile);
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = path.resolve(__dirname, '..');
-const GLOBES_DATA_PATH = path.join(REPO_ROOT, 'src', 'data', 'globes.ts');
+const FIRESTORE_PROJECT_ID = 'emmetts-travel-globes';
 
 const DEFAULT_BUCKET = 'emmetts-travel-globes.firebasestorage.app';
 const SUPPORTED_EXTS = new Set(['.heic', '.heif', '.jpg', '.jpeg', '.png', '.webp']);
 const CACHE_CONTROL = 'public, max-age=2592000';
 
-// Common filename aliases / typos mapped to canonical IDs in src/data/globes.ts
+// Common filename aliases / typos mapped to canonical Firestore globe IDs
 const FILENAME_ALIASES = {
   'canon-beach': 'cannon-beach',
   sacremento: 'sacramento',
@@ -106,9 +103,33 @@ function parseArgs(argv) {
   return opts;
 }
 
-function loadGlobeIds() {
-  const src = fs.readFileSync(GLOBES_DATA_PATH, 'utf8');
-  const ids = [...src.matchAll(/\{\s*id:\s*'([^']+)'/g)].map((m) => m[1]);
+async function loadGlobeIds(token) {
+  const ids = [];
+  let pageToken = '';
+
+  do {
+    const url = new URL(
+      `https://firestore.googleapis.com/v1/projects/${FIRESTORE_PROJECT_ID}/databases/(default)/documents/globes`
+    );
+    url.searchParams.set('pageSize', '300');
+    if (pageToken) url.searchParams.set('pageToken', pageToken);
+
+    const res = await fetch(url, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) {
+      const body = await res.text();
+      throw new Error(`Failed to list Firestore globes (${res.status}): ${body}`);
+    }
+
+    const data = await res.json();
+    for (const doc of data.documents ?? []) {
+      const id = String(doc.name ?? '').split('/').pop();
+      if (id) ids.push(id);
+    }
+    pageToken = data.nextPageToken ?? '';
+  } while (pageToken);
+
   const idSet = new Set(ids);
 
   // Also map unprefixed state-/country- names (e.g. "california" -> "state-california")
@@ -359,7 +380,7 @@ async function main() {
       throw new Error(`Source folder not found: ${opts.sourceDir}`);
     }
 
-    const { idSet, unprefixedMap } = loadGlobeIds();
+    const { idSet, unprefixedMap } = await loadGlobeIds(getFirebaseAccessToken());
     const entries = fs
       .readdirSync(opts.sourceDir)
       .filter((f) => SUPPORTED_EXTS.has(path.extname(f).toLowerCase()))

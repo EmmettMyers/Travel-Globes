@@ -278,33 +278,6 @@
   border-radius: 6px;
 }
 
-.admin-seed-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding: 16px 18px;
-  border-radius: 14px;
-  background: #fffbeb;
-  border: 1.5px solid #fcd34d;
-  color: #78350f;
-}
-
-.admin-seed-text {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  flex: 1;
-  min-width: 260px;
-}
-
-.admin-seed-text p {
-  margin: 4px 0 0;
-  font-size: 0.85rem;
-  line-height: 1.45;
-}
-
 /* ========================
    Toolbar & Buttons
    ======================== */

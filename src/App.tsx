@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { PanelLeftOpen } from 'lucide-react';
+import { Loader2, PanelLeftOpen } from 'lucide-react';
 import { Category, GlobeItem, GlobeRarity, Region } from './data/globes';
 import { AdminPage } from './components/admin/AdminPage';
 import { GalleryScrollCommand, GlobeGallery } from './components/GlobeGallery';
@@ -15,7 +15,7 @@ function isAdminPath(pathname: string): boolean {
 
 export default function App() {
   const [pathname, setPathname] = useState(() => window.location.pathname);
-  const { globes, source, loading: globesLoading, error: globesError } = useGlobes();
+  const { globes, loading: globesLoading, error: globesError } = useGlobes();
 
   useEffect(() => {
     const handlePopState = () => setPathname(window.location.pathname);
@@ -153,11 +153,33 @@ export default function App() {
     return (
       <AdminPage
         globes={globes}
-        source={source}
         globesLoading={globesLoading}
         globesError={globesError}
         onNavigateHome={() => navigateTo('/')}
       />
+    );
+  }
+
+  if (globesLoading || globesError) {
+    return (
+      <div
+        className="app-boot"
+        role={globesError ? 'alert' : 'status'}
+        aria-label={globesError ? undefined : 'Loading collection'}
+      >
+        {globesError ? (
+          <>
+            <h1>Emmett’s Travel Globes</h1>
+            <p>Could not load the collection.</p>
+            <p className="app-boot-detail">{globesError}</p>
+          </>
+        ) : (
+          <>
+            <h1>Emmett’s Travel Globes</h1>
+            <Loader2 size={40} className="app-boot-spin" aria-hidden="true" />
+          </>
+        )}
+      </div>
     );
   }
 
