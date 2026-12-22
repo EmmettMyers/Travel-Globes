@@ -174,10 +174,7 @@ export default function App() {
             <p className="app-boot-detail">{globesError}</p>
           </>
         ) : (
-          <>
-            <h1>Emmett’s Travel Globes</h1>
-            <Loader2 size={40} className="app-boot-spin" aria-hidden="true" />
-          </>
+          <Loader2 size={72} className="app-boot-spin" aria-hidden="true" />
         )}
       </div>
     );
