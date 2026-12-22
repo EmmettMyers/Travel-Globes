@@ -70,7 +70,7 @@
     bottom: calc(24px + env(safe-area-inset-bottom, 0px));
     min-width: 0;
     max-width: calc(100vw - 72px);
-    padding: 8px 10px;
+    padding: 0;
   }
 
   .leaflet-bottom {
@@ -78,7 +78,11 @@
   }
 
   .legend-header {
-    margin-bottom: 5px;
+    padding: 7px 10px;
+  }
+
+  #map-legend-body {
+    padding: 7px 10px 8px;
   }
 
   .legend-items {

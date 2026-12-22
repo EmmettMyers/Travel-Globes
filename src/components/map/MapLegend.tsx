@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, Map as MapIcon } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { RARITIES, RARITY_META } from '../../data/globes';
 import { LegendCategoryGlyph } from './mapIcons';
 
@@ -16,10 +16,7 @@ export function MapLegend() {
         aria-controls="map-legend-body"
         title={minimized ? 'Expand legend' : 'Minimize legend'}
       >
-        <span className="legend-title">
-          <MapIcon size={13} />
-          Legend
-        </span>
+        <span className="legend-title">Legend</span>
         <ChevronDown size={14} className="legend-toggle-chevron" />
       </button>
 
