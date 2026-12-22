@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowDownAZ,
   ArrowDownWideNarrow,
+  ArrowUpNarrowWide,
+  ArrowUpZA,
   Camera,
   Check,
   MapPin,
@@ -24,8 +27,30 @@ const SORT_OPTIONS: { key: GallerySort; label: string }[] = [
   { key: 'rarity', label: 'Rarity' },
   { key: 'region', label: 'Region' },
   { key: 'size', label: 'Size' },
-  { key: 'name', label: 'A–Z' },
+  { key: 'name', label: 'Name' },
 ];
+
+const ORDER_OPTIONS: Record<
+  GallerySort,
+  { reversed: boolean; label: string }[]
+> = {
+  rarity: [
+    { reversed: false, label: 'Rarest first' },
+    { reversed: true, label: 'Common first' },
+  ],
+  region: [
+    { reversed: false, label: 'West first' },
+    { reversed: true, label: 'International first' },
+  ],
+  size: [
+    { reversed: false, label: 'Largest first' },
+    { reversed: true, label: 'Smallest first' },
+  ],
+  name: [
+    { reversed: false, label: 'A–Z' },
+    { reversed: true, label: 'Z–A' },
+  ],
+};
 
 const SIZE_ORDER: Record<GlobeSize, number> = {
   Large: 3,
@@ -54,6 +79,7 @@ export function GlobeGallery({
   onChangeViewMode,
 }: GlobeGalleryProps) {
   const [sortBy, setSortBy] = useState<GallerySort>('rarity');
+  const [sortReversed, setSortReversed] = useState(false);
   const [sortMenuOpen, setSortMenuOpen] = useState(false);
   const [lightboxGlobeId, setLightboxGlobeId] = useState<string | null>(null);
   const [highlightedGlobeId, setHighlightedGlobeId] = useState<string | null>(
@@ -85,31 +111,37 @@ export function GlobeGallery({
 
   const sortedGlobes = useMemo(() => {
     const items = [...globes];
+    let sorted: GlobeItem[];
     switch (sortBy) {
       case 'rarity':
-        return items.sort(
+        sorted = items.sort(
           (a, b) =>
             RARITIES.indexOf(b.rarity) - RARITIES.indexOf(a.rarity) ||
             a.name.localeCompare(b.name)
         );
+        break;
       case 'region':
-        return items.sort(
+        sorted = items.sort(
           (a, b) =>
             REGIONS.indexOf(a.region) - REGIONS.indexOf(b.region) ||
             RARITIES.indexOf(b.rarity) - RARITIES.indexOf(a.rarity) ||
             a.name.localeCompare(b.name)
         );
+        break;
       case 'size':
-        return items.sort(
+        sorted = items.sort(
           (a, b) =>
             SIZE_ORDER[b.size] - SIZE_ORDER[a.size] ||
             RARITIES.indexOf(b.rarity) - RARITIES.indexOf(a.rarity) ||
             a.name.localeCompare(b.name)
         );
+        break;
       case 'name':
-        return items.sort((a, b) => a.name.localeCompare(b.name));
+        sorted = items.sort((a, b) => a.name.localeCompare(b.name));
+        break;
     }
-  }, [globes, sortBy]);
+    return sortReversed ? sorted.reverse() : sorted;
+  }, [globes, sortBy, sortReversed]);
 
   // Smoothly scroll to the globe card when chosen from the sidebar and briefly highlight it
   useEffect(() => {
@@ -150,6 +182,17 @@ export function GlobeGallery({
 
   const currentSortLabel =
     SORT_OPTIONS.find((opt) => opt.key === sortBy)?.label ?? 'Rarity';
+  const currentOrderLabel =
+    ORDER_OPTIONS[sortBy].find((opt) => opt.reversed === sortReversed)?.label ??
+    ORDER_OPTIONS[sortBy][0].label;
+  const SortIcon =
+    sortBy === 'name'
+      ? sortReversed
+        ? ArrowUpZA
+        : ArrowDownAZ
+      : sortReversed
+        ? ArrowUpNarrowWide
+        : ArrowDownWideNarrow;
 
   return (
     <div className="gallery-stage">
@@ -162,10 +205,10 @@ export function GlobeGallery({
               onClick={() => setSortMenuOpen((open) => !open)}
               aria-haspopup="menu"
               aria-expanded={sortMenuOpen}
-              aria-label={`Sort gallery (current: ${currentSortLabel})`}
-              title={`Sort: ${currentSortLabel}`}
+              aria-label={`Sort gallery (current: ${currentSortLabel}, ${currentOrderLabel})`}
+              title={`Sort: ${currentSortLabel}, ${currentOrderLabel}`}
             >
-              <ArrowDownWideNarrow size={14} />
+              <SortIcon size={14} />
               <span>
                 <span className="gallery-sort-prefix">Sort: </span>
                 {currentSortLabel}
@@ -189,6 +232,26 @@ export function GlobeGallery({
                       className={`style-dropdown-item ${isActive ? 'is-active' : ''}`}
                       onClick={() => {
                         setSortBy(option.key);
+                        setSortMenuOpen(false);
+                      }}
+                    >
+                      <span>{option.label}</span>
+                      {isActive && <Check size={14} />}
+                    </button>
+                  );
+                })}
+                <div className="gallery-sort-divider" role="separator" />
+                {ORDER_OPTIONS[sortBy].map((option) => {
+                  const isActive = sortReversed === option.reversed;
+                  return (
+                    <button
+                      key={option.label}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={isActive}
+                      className={`style-dropdown-item ${isActive ? 'is-active' : ''}`}
+                      onClick={() => {
+                        setSortReversed(option.reversed);
                         setSortMenuOpen(false);
                       }}
                     >

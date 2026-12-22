@@ -39,6 +39,12 @@
   white-space: nowrap;
 }
 
+.gallery-sort-divider {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--border-strong);
+}
+
 .gallery-scroll {
   flex: 1;
   overflow-y: auto;
