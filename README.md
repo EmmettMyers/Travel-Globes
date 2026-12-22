@@ -2,8 +2,8 @@
 
 [Live Demo](https://emmetts-travel-globes.web.app/)&nbsp;&nbsp;|&nbsp;&nbsp;<i>Created: Winter 2026</i>
 
-<img src="public/travel-globes-map-screenshot.png" style="width: 700px" />
-<img src="public/travel-globes-gallery-screenshot.png" style="width: 700px" />
+<img src="public/travel-globes-map-screenshot-2.png" style="width: 700px" />
+<img src="public/travel-globes-gallery-screenshot-2.png" style="width: 700px" />
 
 Emmett’s Travel Globes is a web app that catalogs and maps my personal collection of souvenir snow globes from places I’ve traveled to.
 
