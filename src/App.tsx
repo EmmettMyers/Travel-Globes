@@ -23,6 +23,12 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
+  useEffect(() => {
+    document.title = isAdminPath(pathname)
+      ? 'Emmett’s Travel Globes Admin'
+      : 'Emmett’s Travel Globes';
+  }, [pathname]);
+
   const navigateTo = useCallback((nextPath: string) => {
     if (window.location.pathname === nextPath) return;
     window.history.pushState({}, '', nextPath);

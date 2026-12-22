@@ -8,7 +8,6 @@ import {
 import {
   AlertTriangle,
   ArrowLeft,
-  Globe2,
   Loader2,
   ShieldAlert,
 } from 'lucide-react';
@@ -148,10 +147,12 @@ VITE_FIREBASE_APP_ID=...`}</pre>
     return (
       <div className="admin-auth-shell">
         <div className="admin-auth-card">
-          <div className="admin-auth-icon">
-            <Globe2 size={28} />
-          </div>
-          <h1>Travel Globes Admin</h1>
+          <img
+            src="/apple-touch-icon.png"
+            alt=""
+            className="admin-auth-icon"
+          />
+          <h1>Emmett’s Travel Globes Admin</h1>
 
           {authError && (
             <div className="admin-alert is-error">

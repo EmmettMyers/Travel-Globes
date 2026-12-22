@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useRef, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Camera,
   Loader2,
@@ -23,6 +23,7 @@ import {
   slugifyGlobeId,
   uploadPreparedGlobePhoto,
 } from '../../lib/globesService';
+import { useVisualViewportFrame } from '../../hooks/useVisualViewportFrame';
 
 const SIZES: GlobeSize[] = ['Small', 'Medium', 'Large'];
 
@@ -43,13 +44,13 @@ export function GlobeFormModal({
   const [id, setId] = useState(initialGlobe?.id ?? '');
   const [idManuallyEdited, setIdManuallyEdited] = useState(mode === 'edit');
   const [subtitle, setSubtitle] = useState(initialGlobe?.subtitle ?? '');
-  const [region, setRegion] = useState<Region>(initialGlobe?.region ?? 'Central');
-  const [category, setCategory] = useState<Category>(
-    initialGlobe?.category ?? 'City'
+  const [region, setRegion] = useState<Region | ''>(initialGlobe?.region ?? '');
+  const [category, setCategory] = useState<Category | ''>(
+    initialGlobe?.category ?? ''
   );
-  const [size, setSize] = useState<GlobeSize>(initialGlobe?.size ?? 'Medium');
-  const [rarity, setRarity] = useState<GlobeRarity>(
-    initialGlobe?.rarity ?? 'Common'
+  const [size, setSize] = useState<GlobeSize | ''>(initialGlobe?.size ?? '');
+  const [rarity, setRarity] = useState<GlobeRarity | ''>(
+    initialGlobe?.rarity ?? ''
   );
   const [lat, setLat] = useState(
     initialGlobe ? String(initialGlobe.lat) : ''
@@ -68,10 +69,20 @@ export function GlobeFormModal({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const previewUrlRef = useRef<string | null>(null);
   const preparedPhotoRef = useRef<Promise<PreparedGlobePhoto> | null>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
+  const shouldAutoFocusName = useMemo(() => {
+    if (typeof window === 'undefined') return false;
+    return (
+      window.innerWidth > 640 &&
+      !window.matchMedia('(pointer: coarse)').matches
+    );
+  }, []);
+
+  useVisualViewportFrame(backdropRef);
 
   const effectiveId =
     mode === 'create' && !idManuallyEdited
-      ? slugifyGlobeId(name, category)
+      ? slugifyGlobeId(name, category || 'City')
       : id;
 
   const updatePhotoFile = (file: File | null) => {
@@ -164,12 +175,34 @@ export function GlobeFormModal({
       setError('Subtitle is required (e.g. "California" or "Chicago, Illinois").');
       return;
     }
+    if (!region) {
+      setError('Region is required.');
+      return;
+    }
+    if (!category) {
+      setError('Category is required.');
+      return;
+    }
+    if (!size) {
+      setError('Size is required.');
+      return;
+    }
+    if (!rarity) {
+      setError('Rarity is required.');
+      return;
+    }
     if (lat.trim() === '' || Number.isNaN(parsedLat) || parsedLat < -90 || parsedLat > 90) {
       setError('Latitude must be a number between -90 and 90.');
       return;
     }
     if (lng.trim() === '' || Number.isNaN(parsedLng) || parsedLng < -180 || parsedLng > 180) {
       setError('Longitude must be a number between -180 and 180.');
+      return;
+    }
+    const hasExistingPhoto =
+      mode === 'edit' && Boolean(initialGlobe?.image) && !existingPhotoError;
+    if (!photoFile && !hasExistingPhoto) {
+      setError('Photo is required.');
       return;
     }
 
@@ -208,6 +241,7 @@ export function GlobeFormModal({
 
   return (
     <div
+      ref={backdropRef}
       className="admin-modal-backdrop"
       role="dialog"
       aria-modal="true"
@@ -255,10 +289,9 @@ export function GlobeFormModal({
               </div>
 
               <div className="admin-photo-controls">
-                <span className="admin-field-label">Globe Photo (optional)</span>
+                <span className="admin-field-label">Globe Photo *</span>
                 <p className="admin-field-hint">
-                  Automatically converted to WebP (1000px full + 128px thumbnail)
-                  and uploaded to Firebase Storage.
+                  Converts to WebP (1000px full + 128px thumbnail).
                 </p>
                 <div className="admin-photo-actions">
                   <input
@@ -307,7 +340,7 @@ export function GlobeFormModal({
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. San Diego"
                   required
-                  autoFocus
+                  autoFocus={shouldAutoFocusName}
                 />
               </label>
 
@@ -340,11 +373,13 @@ export function GlobeFormModal({
               </label>
 
               <label className="admin-field">
-                <span className="admin-field-label">Region</span>
+                <span className="admin-field-label">Region *</span>
                 <select
                   value={region}
-                  onChange={(e) => setRegion(e.target.value as Region)}
+                  onChange={(e) => setRegion(e.target.value as Region | '')}
+                  required
                 >
+                  <option value="">Select region</option>
                   {REGIONS.map((r) => (
                     <option key={r} value={r}>
                       {r}
@@ -354,11 +389,13 @@ export function GlobeFormModal({
               </label>
 
               <label className="admin-field">
-                <span className="admin-field-label">Category</span>
+                <span className="admin-field-label">Category *</span>
                 <select
                   value={category}
-                  onChange={(e) => setCategory(e.target.value as Category)}
+                  onChange={(e) => setCategory(e.target.value as Category | '')}
+                  required
                 >
+                  <option value="">Select category</option>
                   {CATEGORIES.map((c) => (
                     <option key={c} value={c}>
                       {c}
@@ -368,11 +405,13 @@ export function GlobeFormModal({
               </label>
 
               <label className="admin-field">
-                <span className="admin-field-label">Size</span>
+                <span className="admin-field-label">Size *</span>
                 <select
                   value={size}
-                  onChange={(e) => setSize(e.target.value as GlobeSize)}
+                  onChange={(e) => setSize(e.target.value as GlobeSize | '')}
+                  required
                 >
+                  <option value="">Select size</option>
                   {SIZES.map((s) => (
                     <option key={s} value={s}>
                       {s}
@@ -382,11 +421,13 @@ export function GlobeFormModal({
               </label>
 
               <label className="admin-field">
-                <span className="admin-field-label">Rarity</span>
+                <span className="admin-field-label">Rarity *</span>
                 <select
                   value={rarity}
-                  onChange={(e) => setRarity(e.target.value as GlobeRarity)}
+                  onChange={(e) => setRarity(e.target.value as GlobeRarity | '')}
+                  required
                 >
+                  <option value="">Select rarity</option>
                   {RARITIES.map((r) => (
                     <option key={r} value={r}>
                       {r}
@@ -413,7 +454,7 @@ export function GlobeFormModal({
               </div>
 
               <label className="admin-field">
-                <span className="admin-field-label">Latitude</span>
+                <span className="admin-field-label">Latitude *</span>
                 <input
                   type="number"
                   step="any"
@@ -425,7 +466,7 @@ export function GlobeFormModal({
               </label>
 
               <label className="admin-field">
-                <span className="admin-field-label">Longitude</span>
+                <span className="admin-field-label">Longitude *</span>
                 <input
                   type="number"
                   step="any"

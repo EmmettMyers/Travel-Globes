@@ -1,5 +1,7 @@
+import { useRef } from 'react';
 import { Loader2, X } from 'lucide-react';
 import { GlobeItem } from '../../data/globes';
+import { useVisualViewportFrame } from '../../hooks/useVisualViewportFrame';
 
 interface DeleteGlobeModalProps {
   globe: GlobeItem;
@@ -14,8 +16,12 @@ export function DeleteGlobeModal({
   onCancel,
   onConfirm,
 }: DeleteGlobeModalProps) {
+  const backdropRef = useRef<HTMLDivElement>(null);
+  useVisualViewportFrame(backdropRef);
+
   return (
     <div
+      ref={backdropRef}
       className="admin-modal-backdrop"
       role="dialog"
       aria-modal="true"

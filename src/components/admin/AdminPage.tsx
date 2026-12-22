@@ -152,7 +152,7 @@ function AdminDashboard({
             <span>View Site</span>
           </button>
           <div className="admin-title-group">
-            <h1>Travel Globes Admin</h1>
+            <h1>Emmett’s Travel Globes Admin</h1>
           </div>
         </div>
 
