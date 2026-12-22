@@ -99,11 +99,12 @@ export function AdminToolbar({
 
       <button
         type="button"
-        className="admin-btn admin-btn-primary"
+        className="admin-btn admin-btn-primary admin-add-btn"
         onClick={onAddGlobe}
+        aria-label="Add globe"
       >
         <Plus size={16} />
-        <span>Add Globe</span>
+        <span>Add</span>
       </button>
     </div>
   );

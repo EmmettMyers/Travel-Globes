@@ -127,6 +127,7 @@ function AdminDashboard({
         text: `Deleted "${deleteTarget.name}".`,
       });
       setDeleteTarget(null);
+      setModalState({ open: false });
     } catch (err) {
       setBanner({
         type: 'error',
@@ -220,7 +221,6 @@ function AdminDashboard({
           onEdit={(globe) =>
             setModalState({ open: true, mode: 'edit', globe })
           }
-          onDelete={setDeleteTarget}
         />
       </main>
 
@@ -228,8 +228,16 @@ function AdminDashboard({
         <GlobeFormModal
           mode={modalState.mode}
           initialGlobe={modalState.globe}
-          onClose={() => setModalState({ open: false })}
+          onClose={() => {
+            if (deleteTarget) return;
+            setModalState({ open: false });
+          }}
           onSave={handleSaveGlobe}
+          onDelete={
+            modalState.mode === 'edit'
+              ? () => setDeleteTarget(modalState.globe)
+              : undefined
+          }
         />
       )}
 

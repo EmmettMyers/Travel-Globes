@@ -474,6 +474,15 @@ img.admin-auth-icon {
   background: rgba(184, 132, 59, 0.06);
 }
 
+.admin-table-row {
+  cursor: pointer;
+}
+
+.admin-table-row:focus-visible {
+  outline: 2px solid var(--wood-mid);
+  outline-offset: -2px;
+}
+
 .admin-globe-cell {
   display: flex;
   align-items: center;
@@ -526,11 +535,6 @@ img.admin-auth-icon {
   color: var(--ink-secondary);
 }
 
-.admin-globe-id {
-  font-size: 0.7rem;
-  color: var(--ink-muted);
-}
-
 .admin-badge {
   display: inline-flex;
   align-items: center;
@@ -547,17 +551,6 @@ img.admin-auth-icon {
   font-size: 0.78rem;
   color: var(--ink-secondary);
   white-space: nowrap;
-}
-
-.admin-col-actions {
-  text-align: right;
-  width: 96px;
-}
-
-.admin-row-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
 }
 
 .admin-icon-btn {
@@ -619,6 +612,10 @@ img.admin-auth-icon {
     max(18px, env(safe-area-inset-right, 0px))
     max(18px, env(safe-area-inset-bottom, 0px))
     max(18px, env(safe-area-inset-left, 0px));
+}
+
+.admin-modal-backdrop-front {
+  z-index: 1001;
 }
 
 .admin-modal {
@@ -818,6 +815,19 @@ img.admin-auth-icon {
   background: var(--bg-subtle);
 }
 
+.admin-modal-delete-btn {
+  margin-right: auto;
+  background: #fef2f2;
+  color: #b91c1c;
+  border-color: #ef4444;
+}
+
+.admin-modal-delete-btn:hover:not(:disabled) {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #dc2626;
+}
+
 .admin-spin {
   animation: admin-rotate 0.8s linear infinite;
 }
@@ -833,7 +843,32 @@ img.admin-auth-icon {
 
 @media (max-width: 640px) {
   .admin-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'back user'
+      'title title';
+    align-items: center;
     padding: 12px 16px;
+  }
+
+  .admin-header-left {
+    display: contents;
+  }
+
+  .admin-back-btn {
+    grid-area: back;
+    justify-self: start;
+  }
+
+  .admin-title-group {
+    grid-area: title;
+  }
+
+  .admin-header-right {
+    grid-area: user;
+    justify-self: end;
+    flex-wrap: nowrap;
   }
 
   .admin-main {
@@ -842,6 +877,27 @@ img.admin-auth-icon {
 
   .admin-user-email {
     display: none;
+  }
+
+  .admin-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'search add'
+      'filters filters';
+  }
+
+  .admin-search-box {
+    grid-area: search;
+    min-width: 0;
+  }
+
+  .admin-filter-selects {
+    grid-area: filters;
+  }
+
+  .admin-add-btn {
+    grid-area: add;
   }
 
   .admin-form-grid {
@@ -867,6 +923,7 @@ img.admin-auth-icon {
 
   .admin-modal-footer {
     padding: 12px 16px;
+    flex-wrap: wrap;
   }
 
   .admin-modal-footer .admin-btn {

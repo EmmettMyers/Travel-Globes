@@ -22,7 +22,7 @@ export function DeleteGlobeModal({
   return (
     <div
       ref={backdropRef}
-      className="admin-modal-backdrop"
+      className="admin-modal-backdrop admin-modal-backdrop-front"
       role="dialog"
       aria-modal="true"
       aria-labelledby="delete-globe-title"

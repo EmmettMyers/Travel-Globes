@@ -1,4 +1,4 @@
-import { Camera, Loader2, Pencil, Trash2 } from 'lucide-react';
+import { Camera, Loader2 } from 'lucide-react';
 import { GlobeItem, RARITY_META, REGION_META } from '../../data/globes';
 import { GlobePhoto } from '../GlobePhoto';
 
@@ -6,14 +6,12 @@ interface AdminGlobesTableProps {
   globes: GlobeItem[];
   loading: boolean;
   onEdit: (globe: GlobeItem) => void;
-  onDelete: (globe: GlobeItem) => void;
 }
 
 export function AdminGlobesTable({
   globes,
   loading,
   onEdit,
-  onDelete,
 }: AdminGlobesTableProps) {
   return (
     <div className="admin-table-card">
@@ -37,7 +35,6 @@ export function AdminGlobesTable({
                 <th>Size</th>
                 <th>Rarity</th>
                 <th>Coordinates</th>
-                <th className="admin-col-actions">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -45,7 +42,19 @@ export function AdminGlobesTable({
                 const regionMeta = REGION_META[globe.region];
                 const rarityMeta = RARITY_META[globe.rarity];
                 return (
-                  <tr key={globe.id}>
+                  <tr
+                    key={globe.id}
+                    className="admin-table-row"
+                    tabIndex={0}
+                    aria-label={`Edit ${globe.name}`}
+                    onClick={() => onEdit(globe)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onEdit(globe);
+                      }
+                    }}
+                  >
                     <td>
                       <div className="admin-globe-cell">
                         <div className="admin-thumb-box">
@@ -66,7 +75,6 @@ export function AdminGlobesTable({
                           <span className="admin-globe-sub">
                             {globe.subtitle}
                           </span>
-                          <code className="admin-globe-id">{globe.id}</code>
                         </div>
                       </div>
                     </td>
@@ -98,28 +106,6 @@ export function AdminGlobesTable({
                     </td>
                     <td className="admin-coords-cell">
                       {globe.lat.toFixed(4)}, {globe.lng.toFixed(4)}
-                    </td>
-                    <td className="admin-col-actions">
-                      <div className="admin-row-actions">
-                        <button
-                          type="button"
-                          className="admin-icon-btn"
-                          onClick={() => onEdit(globe)}
-                          title={`Edit ${globe.name}`}
-                          aria-label={`Edit ${globe.name}`}
-                        >
-                          <Pencil size={15} />
-                        </button>
-                        <button
-                          type="button"
-                          className="admin-icon-btn is-danger"
-                          onClick={() => onDelete(globe)}
-                          title={`Delete ${globe.name}`}
-                          aria-label={`Delete ${globe.name}`}
-                        >
-                          <Trash2 size={15} />
-                        </button>
-                      </div>
                     </td>
                   </tr>
                 );

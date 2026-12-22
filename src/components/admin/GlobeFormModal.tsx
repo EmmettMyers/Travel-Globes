@@ -3,6 +3,7 @@ import {
   Camera,
   Loader2,
   MapPin,
+  Trash2,
   Upload,
   X,
 } from 'lucide-react';
@@ -32,6 +33,7 @@ interface GlobeFormModalProps {
   initialGlobe: GlobeItem | null;
   onClose: () => void;
   onSave: (input: GlobeInput) => Promise<void>;
+  onDelete?: () => void;
 }
 
 export function GlobeFormModal({
@@ -39,6 +41,7 @@ export function GlobeFormModal({
   initialGlobe,
   onClose,
   onSave,
+  onDelete,
 }: GlobeFormModalProps) {
   const [name, setName] = useState(initialGlobe?.name ?? '');
   const [id, setId] = useState(initialGlobe?.id ?? '');
@@ -84,6 +87,33 @@ export function GlobeFormModal({
     mode === 'create' && !idManuallyEdited
       ? slugifyGlobeId(name, category || 'City')
       : id;
+
+  const hasChanges = useMemo(() => {
+    if (mode !== 'edit' || !initialGlobe) return true;
+    return (
+      name !== initialGlobe.name ||
+      subtitle !== initialGlobe.subtitle ||
+      region !== initialGlobe.region ||
+      category !== initialGlobe.category ||
+      size !== initialGlobe.size ||
+      rarity !== initialGlobe.rarity ||
+      lat !== String(initialGlobe.lat) ||
+      lng !== String(initialGlobe.lng) ||
+      photoFile !== null
+    );
+  }, [
+    mode,
+    initialGlobe,
+    name,
+    subtitle,
+    region,
+    category,
+    size,
+    rarity,
+    lat,
+    lng,
+    photoFile,
+  ]);
 
   const updatePhotoFile = (file: File | null) => {
     if (previewUrlRef.current) {
@@ -155,6 +185,7 @@ export function GlobeFormModal({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (mode === 'edit' && !hasChanges) return;
     setError(null);
 
     const trimmedId = effectiveId.trim().toLowerCase();
@@ -480,6 +511,17 @@ export function GlobeFormModal({
           </div>
 
           <div className="admin-modal-footer">
+            {mode === 'edit' && onDelete && (
+              <button
+                type="button"
+                className="admin-btn admin-btn-danger admin-modal-delete-btn"
+                onClick={onDelete}
+                disabled={saving}
+              >
+                <Trash2 size={15} />
+                <span>Delete</span>
+              </button>
+            )}
             <button
               type="button"
               className="admin-btn admin-btn-secondary"
@@ -491,7 +533,7 @@ export function GlobeFormModal({
             <button
               type="submit"
               className="admin-btn admin-btn-primary"
-              disabled={saving}
+              disabled={saving || (mode === 'edit' && !hasChanges)}
             >
               {saving && <Loader2 size={15} className="admin-spin" />}
               <span>
@@ -501,7 +543,7 @@ export function GlobeFormModal({
                     : 'Saving…'
                   : mode === 'create'
                     ? 'Create Globe'
-                    : 'Save Changes'}
+                    : 'Save'}
               </span>
             </button>
           </div>
