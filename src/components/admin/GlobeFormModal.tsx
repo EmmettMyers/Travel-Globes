@@ -542,7 +542,7 @@ export function GlobeFormModal({
                     ? 'Uploading & Saving…'
                     : 'Saving…'
                   : mode === 'create'
-                    ? 'Create Globe'
+                    ? 'Create'
                     : 'Save'}
               </span>
             </button>
