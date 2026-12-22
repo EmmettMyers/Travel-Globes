@@ -1,6 +1,6 @@
 # Emmett’s Travel Globes
 
-[Live Demo](https://emmetts-travel-globes.web.app/)&nbsp;&nbsp;|&nbsp;&nbsp;<i>Created: Winter 2026</i>
+[Check it out](https://emmetts-travel-globes.web.app/)&nbsp;&nbsp;|&nbsp;&nbsp;<i>Created: Winter 2026</i>
 
 <img src="public/travel-globes-map-screenshot-2.png" style="width: 700px" />
 <img src="public/travel-globes-gallery-screenshot-2.png" style="width: 700px" />
