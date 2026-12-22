@@ -15,6 +15,7 @@ import {
   REGIONS,
   RULES,
   Region,
+  WHY_I_COLLECT,
 } from '../data/globes';
 import { GlobeListItem } from './sidebar/GlobeListItem';
 import { SidebarFilters } from './sidebar/SidebarFilters';
@@ -116,6 +117,17 @@ export function Sidebar({
           </button>
           {showNotes && (
             <div className="notes-content">
+              <div className="notes-section">
+                <h2 className="notes-section-title">Why Globes?</h2>
+                <div className="notes-why">
+                  {WHY_I_COLLECT.split(/\n\s*\n/)
+                    .map((paragraph) => paragraph.trim())
+                    .filter(Boolean)
+                    .map((paragraph, idx) => (
+                      <p key={idx}>{paragraph}</p>
+                    ))}
+                </div>
+              </div>
               <div className="notes-section">
                 <h2 className="notes-section-title">Rules</h2>
                 <ul className="rules-list">

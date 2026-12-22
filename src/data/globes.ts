@@ -22,6 +22,16 @@ export interface CollectionRule {
   subrules?: string[];
 }
 
+export const WHY_I_COLLECT = `
+What started as a small collection became engulfed by my obsessive personality. I wanted some way of tracking the places I had visited, and globes became the clear choice to me because they're easy to find, fairly small, affordable, and look great on a shelf.
+
+As I continued to collect, I became increasingly interested in finding the most unique and random globes, which is more difficult than you may imagine. Globes are mostly made for major cities, so finding ones for smaller cities, states, and especially landmarks can be extremely difficult.
+
+For example, there are a ton variations of Salt Lake City globes, but Phoenix globes are very hard to find, even though it's a much larger city. These inconsistencies make globe hunting a pretty interesting challenge, especially once you obtain all of the major cities.
+
+So now I'm always on the lookout for new additions to this collection!
+`;
+
 export const RULES: CollectionRule[] = [
   { text: 'Can be a city, state, landmark, or country' },
   { text: 'Cannot be a duplicate' },

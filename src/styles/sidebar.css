@@ -139,7 +139,7 @@
   display: flex;
   flex-direction: column;
   gap: 9px;
-  max-height: 220px;
+  max-height: 280px;
   overflow-y: auto;
   border-top: 1px solid rgba(245, 220, 182, 0.16);
   scrollbar-width: thin;
@@ -181,6 +181,20 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #f0dec2;
+}
+
+.notes-why {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.notes-why p {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.46;
+  color: #e2cca9;
+  white-space: pre-line;
 }
 
 .rules-list {
