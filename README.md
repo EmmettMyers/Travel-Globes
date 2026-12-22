@@ -10,8 +10,8 @@ Emmett’s Travel Globes is a web app that catalogs and maps my personal collect
 ## Features
 
 - Interactive map with marker clustering, spiderfied expansion, and fly-to animations when a globe is selected
-- Gallery view for browsing the collection as photos
-- Rarity ratings of Common, Uncommon, Rare, or Legendary based on how hard each souvenir was to find
-- Filters for region, category (city, state, country, landmark), rarity, and search, synced across the sidebar list, map, and gallery
-- Globe details with a full-size photo of the actual souvenir
-- Admin page for adding, editing, and removing globes
+- Gallery view for browsing the collection as photos on a shelf
+- Fast load times from compressed WebP photos, 128px thumbnails in lists and the gallery, lazy-loaded images, and a local Firestore cache
+- Globe details with a full-size photo of the actual souvenir and a rarity rating of Common, Uncommon, Rare, or Legendary based on how hard it was to find
+- Filter, search, and sort by region, category, rarity, size, or name, synced across the sidebar list, map, and gallery
+- Authenticated admin dashboard for adding, editing, and removing globes
