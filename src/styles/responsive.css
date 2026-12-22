@@ -158,3 +158,10 @@
     gap: 5px;
   }
 }
+
+@media (max-width: 1024px), (hover: none) and (pointer: coarse) {
+  .search-field input,
+  .admin-search-box input {
+    font-size: 16px;
+  }
+}

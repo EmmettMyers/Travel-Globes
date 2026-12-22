@@ -4,7 +4,7 @@ import {
   ChevronUp,
   PanelLeftClose,
   ScrollText,
-  Sparkles,
+  SearchX,
 } from 'lucide-react';
 import {
   Category,
@@ -179,7 +179,7 @@ export function Sidebar({
       <div className="globe-list-scroll">
         {groupedGlobes.length === 0 ? (
           <div className="empty-state">
-            <Sparkles size={22} />
+            <SearchX size={22} />
             <p>No travel globes match that filter.</p>
           </div>
         ) : (

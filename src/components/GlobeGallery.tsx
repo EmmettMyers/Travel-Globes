@@ -5,7 +5,7 @@ import {
   Check,
   MapPin,
   Maximize2,
-  Sparkles,
+  SearchX,
 } from 'lucide-react';
 import {
   GlobeItem,
@@ -211,7 +211,7 @@ export function GlobeGallery({
       <div className="gallery-scroll">
         {sortedGlobes.length === 0 ? (
           <div className="gallery-empty">
-            <Sparkles size={28} />
+            <SearchX size={28} />
             <p className="gallery-empty-title">No travel globes match that filter.</p>
             <p className="gallery-empty-sub">
               Try adjusting your search or filter selections in the sidebar.
