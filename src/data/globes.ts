@@ -23,7 +23,7 @@ export interface CollectionRule {
 }
 
 export const WHY_I_COLLECT = `
-What started as a small collection became engulfed by my obsessive personality. I wanted some way of tracking the places I had visited, and globes became the clear choice to me because they're easy to find, fairly small, affordable, and look great on a shelf.
+What started as a small collection quickly got out of hand. I wanted some way of tracking the places I had visited, and globes became the clear choice to me because they're easy to find, fairly small, affordable, and look great on a shelf.
 
 As I continued to collect, I became increasingly interested in finding the most unique and random globes, which is more difficult than you may imagine. Globes are mostly made for major cities, so finding ones for smaller cities, states, and especially landmarks can be extremely difficult.
 
