@@ -73,15 +73,14 @@ function getInnerGlyphMarkup(category: Category): string {
 export function createSnowGlobeIcon(
   globe: GlobeItem,
   color: string,
-  isSelected: boolean,
-  isSpiderfied: boolean = false
+  isSelected: boolean
 ): L.DivIcon {
   const scale = isSelected ? 1.28 : 1;
   const width = Math.round(32 * scale);
   const height = Math.round(36 * scale);
 
   const svg = `
-    <div class="globe-pin-wrapper ${isSelected ? 'is-selected' : ''} ${isSpiderfied ? 'is-spiderfied' : ''}" style="--pin-color: ${color}">
+    <div class="globe-pin-wrapper ${isSelected ? 'is-selected' : ''}" style="--pin-color: ${color}">
       ${isSelected ? '<span class="globe-pin-pulse"></span>' : ''}
       <svg width="${width}" height="${height}" viewBox="0 0 32 36" fill="none" xmlns="http://www.w3.org/2000/svg" class="globe-pin-svg">
         <path d="M9.5 26.5C9.5 25.4 10.4 24.5 11.5 24.5H20.5C21.6 24.5 22.5 25.4 22.5 26.5L24 31.2C24.3 32.1 23.6 33 22.7 33H9.3C8.4 33 7.7 32.1 8 31.2L9.5 26.5Z" fill="#1e293b" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" />
@@ -140,8 +139,10 @@ export function createClusterIcon(cluster: GlobeCluster): L.DivIcon {
 
 export function createSpiderHubIcon(): L.DivIcon {
   const html = `
-    <div class="spider-hub-dot" title="Collapse nearby globes">
-      <span></span>
+    <div class="spider-hub" title="Collapse nearby globes">
+      <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+        <path d="M2 2l6 6M8 2L2 8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+      </svg>
     </div>
   `;
   return L.divIcon({

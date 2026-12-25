@@ -24,6 +24,7 @@ interface MapControllerProps {
   mapRef: React.MutableRefObject<L.Map | null>;
   onMapReady: (map: L.Map) => void;
   onZoomChange: (zoom: number) => void;
+  onMapClick: () => void;
   onCollapseSpiderfy: () => void;
   onFocusGlobeReady: (globeId: string, spiderfyClusterKey: string | null) => void;
 }
@@ -34,6 +35,7 @@ export function MapController({
   mapRef,
   onMapReady,
   onZoomChange,
+  onMapClick,
   onCollapseSpiderfy,
   onFocusGlobeReady,
 }: MapControllerProps) {
@@ -52,15 +54,10 @@ export function MapController({
   }, [map, mapRef, onMapReady, onZoomChange]);
 
   useMapEvents({
-    zoomstart: () => {
-      onCollapseSpiderfy();
-    },
     zoomend: () => {
       onZoomChange(map.getZoom());
     },
-    click: () => {
-      onCollapseSpiderfy();
-    },
+    click: onMapClick,
   });
 
   // Keep Leaflet viewport centered in sync with every frame of container resize

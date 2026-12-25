@@ -106,6 +106,19 @@ export function computeGlobeClusters(
   });
 }
 
+export function getClusterZoomPadding(map: L.Map) {
+  const size = map.getSize();
+  const mobile = isMobileViewport();
+  const horizontal = Math.min(mobile ? 76 : 150, size.x * 0.35);
+  const top = Math.min(mobile ? 104 : 150, size.y * 0.35);
+  const bottom = Math.min(mobile ? 132 : 170, size.y * 0.35);
+
+  return {
+    paddingTopLeft: L.point(horizontal, top),
+    paddingBottomRight: L.point(horizontal, bottom),
+  };
+}
+
 /**
  * Decides whether clicking a cluster should spiderfy (fan out in place) or
  * zoom in to reveal geographic separation.
@@ -122,7 +135,8 @@ export function shouldSpiderfyCluster(
   const bounds = L.latLngBounds(
     cluster.items.map((item) => [item.lat, item.lng] as [number, number])
   );
-  const totalPadding = isMobileViewport() ? L.point(112, 196) : L.point(220, 240);
+  const { paddingTopLeft, paddingBottomRight } = getClusterZoomPadding(map);
+  const totalPadding = paddingTopLeft.add(paddingBottomRight);
   const targetZoom = map.getBoundsZoom(bounds, false, totalPadding);
   if (targetZoom <= currentZoom + 0.5) return true;
 

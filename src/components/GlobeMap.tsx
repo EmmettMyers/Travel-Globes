@@ -4,6 +4,7 @@ import {
   CircleMarker,
   MapContainer,
   Marker,
+  Pane,
   Polyline,
   Popup,
   TileLayer,
@@ -15,9 +16,9 @@ import {
   GlobeCluster,
   computeGlobeClusters,
   computeSpiderfyPositions,
+  getClusterZoomPadding,
   shouldSpiderfyCluster,
 } from '../utils/mapClustering';
-import { isMobileViewport } from '../utils/viewport';
 import { ViewMode } from './ViewModeToggle';
 import { GlobePopup } from './map/GlobePopup';
 import { MapController, ViewCommand } from './map/MapController';
@@ -34,6 +35,12 @@ import {
 } from './map/mapConfig';
 
 export type { MapTheme, ViewCommand };
+
+function panToAtCurrentZoom(map: L.Map, center: L.LatLngExpression) {
+  // Leaflet's panTo goes through setView and can snap fractional wheel zoom.
+  const offset = map.latLngToContainerPoint(center).subtract(map.getSize().divideBy(2));
+  map.panBy(offset, { animate: true, duration: 0.5 });
+}
 
 interface GlobeMapProps {
   globes: GlobeItem[];
@@ -57,8 +64,9 @@ export function GlobeMap({
   const [mapInstance, setMapInstance] = useState<L.Map | null>(null);
   const [currentZoom, setCurrentZoom] = useState<number>(4);
   const [expandedCluster, setExpandedCluster] = useState<{
-    key: string;
+    cluster: GlobeCluster;
     globes: GlobeItem[];
+    closing: boolean;
   } | null>(null);
   const [pendingPopupId, setPendingPopupId] = useState<string | null>(null);
   const [lightboxGlobe, setLightboxGlobe] = useState<GlobeItem | null>(null);
@@ -74,54 +82,59 @@ export function GlobeMap({
     }
   }, [selectedGlobe]);
 
-  const expandedClusterKey =
-    expandedCluster && expandedCluster.globes === globes
-      ? expandedCluster.key
-      : null;
+  const activeSpider = expandedCluster?.globes === globes ? expandedCluster : null;
 
-  const setExpandedClusterKey = useCallback(
-    (key: string | null) => {
-      setExpandedCluster(key ? { key, globes } : null);
-    },
-    [globes]
-  );
+  useEffect(() => {
+    if (!activeSpider?.closing) return;
+    // Let Leaflet finish fading the popup before unmounting its marker.
+    const timer = window.setTimeout(() => {
+      setExpandedCluster((current) => current === activeSpider ? null : current);
+    }, 220);
+    return () => window.clearTimeout(timer);
+  }, [activeSpider]);
 
   const handleMapReady = useCallback((map: L.Map) => {
     setMapInstance(map);
   }, []);
 
   const handleCollapseSpiderfy = useCallback(() => {
-    setExpandedClusterKey(null);
-  }, [setExpandedClusterKey]);
+    setExpandedCluster(null);
+  }, []);
 
   const handleFocusGlobeReady = useCallback(
     (globeId: string, spiderfyClusterKey: string | null) => {
-      if (spiderfyClusterKey) {
-        setExpandedClusterKey(spiderfyClusterKey);
+      const map = mapRef.current;
+      if (map && spiderfyClusterKey) {
+        const cluster = computeGlobeClusters(globes, map, map.getZoom()).find(
+          ({ key }) => key === spiderfyClusterKey
+        );
+        if (cluster) setExpandedCluster({ cluster, globes, closing: false });
       }
       setPendingPopupId(globeId);
     },
-    [setExpandedClusterKey]
+    [globes]
   );
 
-  // Compute screen-space clusters for the current zoom level
+  const spiderCluster = activeSpider?.cluster;
+  const spiderIds = useMemo(
+    () => new Set(spiderCluster?.items.map(({ id }) => id)),
+    [spiderCluster]
+  );
+
   const clusters = useMemo(() => {
     if (!mapInstance) return [];
-    return computeGlobeClusters(globes, mapInstance, currentZoom);
-  }, [globes, mapInstance, currentZoom]);
+    const availableGlobes = spiderIds.size ? globes.filter(({ id }) => !spiderIds.has(id)) : globes;
+    return computeGlobeClusters(availableGlobes, mapInstance, currentZoom);
+  }, [globes, mapInstance, currentZoom, spiderIds]);
 
-  // Compute spiderfied member positions for the currently expanded cluster (if any)
-  const spiderfiedCluster = useMemo(() => {
-    if (!expandedClusterKey || !mapInstance) return null;
-    const cluster = clusters.find(
-      (c) => c.key === expandedClusterKey && c.items.length > 1
-    );
-    if (!cluster) return null;
-    return {
-      cluster,
-      members: computeSpiderfyPositions(cluster, mapInstance, currentZoom),
-    };
-  }, [expandedClusterKey, clusters, mapInstance, currentZoom]);
+  // Preserve the expanded members even when ordinary clusters change at a new zoom.
+  const spiderMembers = useMemo(() => {
+    if (!spiderCluster || !mapInstance) return [];
+    return computeSpiderfyPositions({
+      ...spiderCluster,
+      centerPoint: mapInstance.project(spiderCluster.center, currentZoom),
+    }, mapInstance, currentZoom);
+  }, [spiderCluster, mapInstance, currentZoom]);
 
   // Open pending popup once the target marker and its Popup have finished mounting
   useEffect(() => {
@@ -146,28 +159,23 @@ export function GlobeMap({
     }, 50);
 
     return () => window.clearTimeout(timer);
-  }, [pendingPopupId, selectedGlobe, clusters, spiderfiedCluster]);
-
-  const spiderfiedIds = useMemo(() => {
-    const ids = new Set<string>();
-    if (spiderfiedCluster) {
-      for (const m of spiderfiedCluster.members) {
-        ids.add(m.globe.id);
-      }
-    }
-    return ids;
-  }, [spiderfiedCluster]);
+  }, [pendingPopupId, selectedGlobe, clusters, spiderMembers]);
 
   const icons = useMemo(() => {
     const map = new Map<string, L.DivIcon>();
     for (const globe of globes) {
-      const color = RARITY_META[globe.rarity].color;
-      const isSelected = selectedGlobe?.id === globe.id;
-      const isSpiderfied = spiderfiedIds.has(globe.id);
-      map.set(globe.id, createSnowGlobeIcon(globe, color, isSelected, isSpiderfied));
+      map.set(globe.id, createSnowGlobeIcon(globe, RARITY_META[globe.rarity].color, false));
     }
     return map;
-  }, [globes, selectedGlobe, spiderfiedIds]);
+  }, [globes]);
+
+  const selectedIcon = useMemo(
+    () => selectedGlobe
+      ? createSnowGlobeIcon(selectedGlobe, RARITY_META[selectedGlobe.rarity].color, true)
+      : undefined,
+    [selectedGlobe]
+  );
+  const spiderHubIcon = useMemo(() => createSpiderHubIcon(), []);
 
   const clusterIcons = useMemo(() => {
     const map = new Map<string, L.DivIcon>();
@@ -188,36 +196,48 @@ export function GlobeMap({
 
       if (shouldSpiderfyCluster(cluster, currentZoom, map)) {
         map.closePopup();
-        setExpandedClusterKey(cluster.key);
+        setExpandedCluster({ cluster, globes, closing: false });
 
-        // Gently nudge map inward if the cluster is right against the viewport edge
-        const pt = map.latLngToContainerPoint(cluster.center);
-        const size = map.getSize();
-        const margin = 84;
-        if (
-          pt.x < margin ||
-          pt.x > size.x - margin ||
-          pt.y < margin ||
-          pt.y > size.y - margin
-        ) {
-          map.panTo(cluster.center, { animate: true, duration: 0.4 });
-        }
+        panToAtCurrentZoom(map, cluster.center);
       } else {
-        setExpandedClusterKey(null);
+        handleCollapseSpiderfy();
         const bounds = L.latLngBounds(
           cluster.items.map((item) => [item.lat, item.lng] as [number, number])
         );
-        const isMobile = isMobileViewport();
         map.flyToBounds(bounds, {
-          paddingTopLeft: isMobile ? [56, 84] : [110, 110],
-          paddingBottomRight: isMobile ? [56, 112] : [110, 130],
+          ...getClusterZoomPadding(map),
           maxZoom: 13,
           duration: 0.9,
         });
       }
     },
-    [currentZoom, setExpandedClusterKey]
+    [currentZoom, globes, handleCollapseSpiderfy]
   );
+
+  const closeSpider = () => {
+    if (!activeSpider || activeSpider.closing) return;
+
+    const selected = selectedGlobeRef.current;
+    if (selected && spiderIds.has(selected.id)) {
+      selectedGlobeRef.current = null;
+      onSelectGlobe(null);
+      markerRefs.current.get(selected.id)?.closePopup();
+    }
+    setExpandedCluster({ ...activeSpider, closing: true });
+  };
+
+  const handleMapClick = () => {
+    const selected = selectedGlobeRef.current;
+    if (selected && spiderIds.has(selected.id)) {
+      const marker = markerRefs.current.get(selected.id);
+      if (marker?.isPopupOpen()) {
+        marker.closePopup();
+        return;
+      }
+    }
+
+    closeSpider();
+  };
 
   const renderGlobeMarker = (
     globe: GlobeItem,
@@ -231,7 +251,7 @@ export function GlobeMap({
       <Marker
         key={isSpiderfied ? `spider-${globe.id}` : globe.id}
         position={position}
-        icon={icons.get(globe.id)}
+        icon={isSelected ? selectedIcon : icons.get(globe.id)}
         zIndexOffset={isSelected ? 1200 : baseZ}
         ref={(ref) => {
           if (ref) {
@@ -259,7 +279,7 @@ export function GlobeMap({
                 position[1],
                 map.getZoom()
               );
-              map.panTo(centered, { animate: true, duration: 0.5 });
+              panToAtCurrentZoom(map, centered);
             }
           },
           popupclose: () => {
@@ -272,6 +292,7 @@ export function GlobeMap({
       >
         {!isSelected && (
           <Tooltip
+            pane="tooltipPane"
             direction="top"
             offset={[0, -34]}
             opacity={1}
@@ -285,9 +306,11 @@ export function GlobeMap({
           </Tooltip>
         )}
         <Popup
+          pane="popupPane"
           className="globe-popup"
           maxWidth={240}
           minWidth={240}
+          closeOnClick={isSpiderfied ? false : undefined}
           autoPan={false}
         >
           <GlobePopup globe={globe} onOpenLightbox={setLightboxGlobe} />
@@ -318,64 +341,64 @@ export function GlobeMap({
           mapRef={mapRef}
           onMapReady={handleMapReady}
           onZoomChange={setCurrentZoom}
+          onMapClick={handleMapClick}
           onCollapseSpiderfy={handleCollapseSpiderfy}
           onFocusGlobeReady={handleFocusGlobeReady}
         />
+
+        <Pane name="globe-spider" className="globe-spider-pane">
+          {spiderCluster && (
+            <Fragment key={spiderCluster.key}>
+              <span hidden className={activeSpider?.closing ? 'globe-spider-closing' : 'globe-spider-open'} />
+              {spiderMembers.map((member) => (
+                <Fragment key={`leg-${member.globe.id}`}>
+                  <Polyline
+                    positions={[member.origin, member.position]}
+                    pathOptions={{
+                      color: tile.isDark ? '#fbf3e4' : '#5c3419',
+                      weight: 1.75,
+                      opacity: tile.isDark ? 0.85 : 0.65,
+                      dashArray: '4 4',
+                    }}
+                    interactive={false}
+                  />
+                  <CircleMarker
+                    center={member.origin}
+                    radius={3}
+                    pathOptions={{
+                      color: '#ffffff',
+                      weight: 1.5,
+                      fillColor: RARITY_META[member.globe.rarity].color,
+                      fillOpacity: 1,
+                    }}
+                    interactive={false}
+                  />
+                </Fragment>
+              ))}
+
+              <Marker
+                position={spiderCluster.center}
+                icon={spiderHubIcon}
+                zIndexOffset={450}
+                eventHandlers={{
+                  click: (e) => {
+                    L.DomEvent.stopPropagation(e);
+                    closeSpider();
+                  },
+                }}
+              />
+
+              {spiderMembers.map((member) =>
+                renderGlobeMarker(member.globe, member.position, true)
+              )}
+            </Fragment>
+          )}
+        </Pane>
 
         {clusters.map((cluster) => {
           if (cluster.items.length === 1) {
             const globe = cluster.items[0];
             return renderGlobeMarker(globe, [globe.lat, globe.lng], false);
-          }
-
-          if (spiderfiedCluster && spiderfiedCluster.cluster.key === cluster.key) {
-            const lineColor = tile.isDark ? '#fbf3e4' : '#5c3419';
-
-            return (
-              <Fragment key={`expanded-${cluster.key}`}>
-                {spiderfiedCluster.members.map((member) => (
-                  <Fragment key={`leg-${member.globe.id}`}>
-                    <Polyline
-                      positions={[member.origin, member.position]}
-                      pathOptions={{
-                        color: lineColor,
-                        weight: 1.75,
-                        opacity: tile.isDark ? 0.85 : 0.65,
-                        dashArray: '4 4',
-                      }}
-                      interactive={false}
-                    />
-                    <CircleMarker
-                      center={member.origin}
-                      radius={3}
-                      pathOptions={{
-                        color: '#ffffff',
-                        weight: 1.5,
-                        fillColor: RARITY_META[member.globe.rarity].color,
-                        fillOpacity: 1,
-                      }}
-                      interactive={false}
-                    />
-                  </Fragment>
-                ))}
-
-                <Marker
-                  position={cluster.center}
-                  icon={createSpiderHubIcon()}
-                  zIndexOffset={450}
-                  eventHandlers={{
-                    click: (e) => {
-                      L.DomEvent.stopPropagation(e);
-                      setExpandedClusterKey(null);
-                    },
-                  }}
-                />
-
-                {spiderfiedCluster.members.map((member) =>
-                  renderGlobeMarker(member.globe, member.position, true)
-                )}
-              </Fragment>
-            );
           }
 
           const previewItems = cluster.items.slice(0, 4);
