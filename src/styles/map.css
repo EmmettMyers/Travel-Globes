@@ -432,10 +432,6 @@
   opacity: 1;
 }
 
-.globe-spider-pane:has(> .globe-spider-closing) .leaflet-interactive {
-  pointer-events: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .globe-spider-pane {
     transition: none;

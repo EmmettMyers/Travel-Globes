@@ -66,7 +66,6 @@ export function GlobeMap({
   const [expandedCluster, setExpandedCluster] = useState<{
     cluster: GlobeCluster;
     globes: GlobeItem[];
-    closing: boolean;
   } | null>(null);
   const [pendingPopupId, setPendingPopupId] = useState<string | null>(null);
   const [lightboxGlobe, setLightboxGlobe] = useState<GlobeItem | null>(null);
@@ -84,15 +83,6 @@ export function GlobeMap({
 
   const activeSpider = expandedCluster?.globes === globes ? expandedCluster : null;
 
-  useEffect(() => {
-    if (!activeSpider?.closing) return;
-    // Let Leaflet finish fading the popup before unmounting its marker.
-    const timer = window.setTimeout(() => {
-      setExpandedCluster((current) => current === activeSpider ? null : current);
-    }, 220);
-    return () => window.clearTimeout(timer);
-  }, [activeSpider]);
-
   const handleMapReady = useCallback((map: L.Map) => {
     setMapInstance(map);
   }, []);
@@ -108,7 +98,7 @@ export function GlobeMap({
         const cluster = computeGlobeClusters(globes, map, map.getZoom()).find(
           ({ key }) => key === spiderfyClusterKey
         );
-        if (cluster) setExpandedCluster({ cluster, globes, closing: false });
+        if (cluster) setExpandedCluster({ cluster, globes });
       }
       setPendingPopupId(globeId);
     },
@@ -196,7 +186,7 @@ export function GlobeMap({
 
       if (shouldSpiderfyCluster(cluster, currentZoom, map)) {
         map.closePopup();
-        setExpandedCluster({ cluster, globes, closing: false });
+        setExpandedCluster({ cluster, globes });
 
         panToAtCurrentZoom(map, cluster.center);
       } else {
@@ -215,15 +205,18 @@ export function GlobeMap({
   );
 
   const closeSpider = () => {
-    if (!activeSpider || activeSpider.closing) return;
+    if (!activeSpider) return;
 
     const selected = selectedGlobeRef.current;
     if (selected && spiderIds.has(selected.id)) {
       selectedGlobeRef.current = null;
       onSelectGlobe(null);
-      markerRefs.current.get(selected.id)?.closePopup();
+      const marker = markerRefs.current.get(selected.id);
+      const popupElement = marker?.getPopup()?.getElement();
+      if (popupElement) popupElement.style.transition = 'none';
+      marker?.closePopup();
     }
-    setExpandedCluster({ ...activeSpider, closing: true });
+    handleCollapseSpiderfy();
   };
 
   const handleMapClick = () => {
@@ -349,7 +342,7 @@ export function GlobeMap({
         <Pane name="globe-spider" className="globe-spider-pane">
           {spiderCluster && (
             <Fragment key={spiderCluster.key}>
-              <span hidden className={activeSpider?.closing ? 'globe-spider-closing' : 'globe-spider-open'} />
+              <span hidden className="globe-spider-open" />
               {spiderMembers.map((member) => (
                 <Fragment key={`leg-${member.globe.id}`}>
                   <Polyline
